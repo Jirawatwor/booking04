@@ -1,0 +1,1904 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบเจ้าหน้าที่ – PEA VEHICLE BOOKING</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/main.css" />
+  <style>
+    .staff-wrap {
+      padding-block: 2rem 3.5rem;
+    }
+
+    .staff-card {
+      background: var(--color-white);
+      border: 1px solid var(--color-border-strong);
+      border-top: 5px solid var(--pea-gold);
+      border-radius: var(--radius-lg);
+      padding: clamp(1.25rem, 3vw, 2rem);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .auth-box {
+      max-width: 480px;
+      margin-inline: auto;
+    }
+
+    .staff-tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+      border-bottom: 1px solid var(--color-border);
+      padding-bottom: 0.75rem;
+    }
+
+    .staff-tab-btn {
+      flex: 1;
+      padding: 0.6rem 0.9rem;
+      border: 1px solid var(--color-border-strong);
+      background: var(--color-bg);
+      color: var(--color-text);
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .staff-tab-btn.is-active {
+      background: var(--pea-purple);
+      border-color: var(--pea-purple);
+      color: #FFFFFF;
+    }
+
+    .staff-notice {
+      padding: 0.75rem 0.95rem;
+      border-radius: var(--radius-sm);
+      background: var(--pea-gold-soft);
+      border: 1px solid rgba(181, 134, 31, 0.4);
+      font-size: var(--text-sm);
+      margin-bottom: 1rem;
+    }
+
+    .staff-alert {
+      padding: 0.75rem 0.95rem;
+      border-radius: var(--radius-sm);
+      font-size: var(--text-sm);
+      margin-top: 0.85rem;
+    }
+
+    .staff-alert.is-error {
+      background: #FEF2F2;
+      border: 1px solid rgba(185, 28, 28, 0.25);
+      color: #991B1B;
+    }
+
+    .staff-alert.is-ok {
+      background: #F0FDF4;
+      border: 1px solid rgba(22, 163, 74, 0.25);
+      color: #166534;
+    }
+
+    .dash-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem 1rem;
+      padding-bottom: 1rem;
+      margin-bottom: 1.25rem;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .dash-head > div:first-child {
+      flex: 1 1 260px;
+      min-width: 0;
+    }
+
+    .dash-head-actions {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+      flex-shrink: 0;
+      max-width: 100%;
+    }
+
+    .dash-head-actions button {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .dash-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .stat-tile {
+      padding: 0.9rem 1rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--color-border);
+      background: var(--color-bg);
+    }
+
+    .stat-tile strong {
+      display: block;
+      font-size: 1.45rem;
+      color: var(--pea-purple-deep);
+    }
+
+    .dash-section {
+      margin-top: 1.5rem;
+    }
+
+    .dash-section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 0.75rem 1rem;
+      margin-bottom: 0.75rem;
+    }
+
+    /* ช่องค้นหาชื่อพนักงาน (เฉพาะ Admin) แบบ Custom Combo Dropdown */
+    .admin-search-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
+      padding: 0.75rem 0.9rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--color-border-strong);
+      background: #FAF5FC;
+    }
+
+    .admin-search-bar .combo-wrap {
+      position: relative;
+      flex: 1 1 260px;
+      min-width: 0;
+    }
+
+    .admin-search-bar .combo-input {
+      width: 100%;
+      height: 38px;
+      padding: 0 2.2rem 0 0.85rem;
+      border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-sm);
+      background: #FFFFFF;
+      color: var(--color-text);
+      font-family: inherit;
+      font-size: var(--text-sm);
+      box-sizing: border-box;
+    }
+
+    .admin-search-bar .combo-input:focus {
+      outline: 2px solid rgba(110, 22, 138, 0.2);
+      border-color: var(--pea-purple);
+    }
+
+    .admin-search-bar .combo-arrow {
+      position: absolute;
+      right: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      color: var(--color-text-muted);
+      font-size: 0.8rem;
+    }
+
+    .admin-search-bar .combo-list {
+      position: absolute;
+      top: calc(100% + 2px);
+      left: 0;
+      right: 0;
+      max-height: 240px;
+      overflow-y: auto;
+      margin: 0;
+      padding: 0.25rem 0;
+      list-style: none;
+      background: #FFFFFF;
+      border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-sm);
+      box-shadow: 0 10px 24px rgba(36, 8, 51, 0.14);
+      z-index: 60;
+      display: none;
+    }
+
+    .admin-search-bar .combo-list.is-open {
+      display: block;
+    }
+
+    .admin-search-bar .combo-item {
+      padding: 0.5rem 0.85rem;
+      font-size: var(--text-sm);
+      color: var(--color-text);
+      cursor: pointer;
+    }
+
+    .admin-search-bar .combo-item:hover,
+    .admin-search-bar .combo-item.is-active {
+      background: var(--pea-purple);
+      color: #FFFFFF;
+    }
+
+    .admin-search-bar .combo-empty {
+      padding: 0.55rem 0.85rem;
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+    }
+
+    .admin-search-summary {
+      margin-bottom: 0.85rem;
+      padding: 0.8rem 1rem;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(110, 22, 138, 0.22);
+      background: #F8F3FB;
+      font-size: var(--text-sm);
+      color: var(--pea-purple-deep);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem 1rem;
+    }
+
+    .admin-search-summary strong {
+      color: var(--pea-purple-deep);
+    }
+
+    .admin-search-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 0.9rem;
+      font-size: 0.84rem;
+    }
+
+    .dash-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+    }
+
+    .dash-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--text-sm);
+      min-width: 920px;
+    }
+
+    .dash-table th,
+    .dash-table td {
+      padding: 0.65rem 0.75rem;
+      border-bottom: 1px solid var(--color-border);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    .dash-table th {
+      background: #FAF5FC;
+      color: var(--pea-purple-deep);
+      font-weight: 700;
+    }
+
+    .booking-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-return-car {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 32px;
+      padding: 0 0.8rem;
+      border-radius: var(--radius-sm);
+      background: var(--pea-purple);
+      color: #FFFFFF;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      box-sizing: border-box;
+    }
+
+    .btn-return-car:hover {
+      background: var(--pea-purple-deep);
+    }
+
+    .btn-cancel-booking {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 32px;
+      padding: 0 0.75rem;
+      border: 1px solid #FCA5A5;
+      border-radius: var(--radius-sm);
+      background: #FEF2F2;
+      color: #991B1B;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      box-sizing: border-box;
+    }
+
+    .btn-cancel-booking:hover:not(:disabled) {
+      background: #DC2626;
+      border-color: #DC2626;
+      color: #FFFFFF;
+    }
+
+    .btn-cancel-booking:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .user-actions {
+      display: flex;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .user-actions button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 32px;
+      min-height: 32px;
+      padding: 0 0.7rem !important;
+      font-size: 0.78rem !important;
+      line-height: 1;
+      border-radius: var(--radius-sm);
+      box-sizing: border-box;
+      white-space: nowrap;
+    }
+
+    .btn-danger-user {
+      border: 1px solid #FCA5A5;
+      background: #FEF2F2;
+      color: #991B1B;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-danger-user:hover {
+      background: #DC2626;
+      border-color: #DC2626;
+      color: #FFFFFF;
+    }
+
+    .role-select {
+      padding: 0.28rem 0.5rem;
+      border: 1px solid var(--color-border-strong);
+      border-radius: 6px;
+      background: var(--color-white);
+      color: var(--pea-purple-deep);
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+
+    .role-badge {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: #F3EBF6;
+      color: var(--pea-purple-deep);
+      white-space: nowrap;
+    }
+
+    .role-badge.is-admin {
+      background: var(--pea-purple);
+      color: #FFFFFF;
+    }
+
+    .role-badge.is-pending {
+      background: #FEF3C7;
+      color: #92400E;
+    }
+
+    .role-badge.is-booked {
+      background: #F3EBF6;
+      color: var(--pea-purple-deep);
+    }
+
+    .role-badge.is-ok {
+      background: #DCFCE7;
+      color: #166534;
+    }
+
+    .log-list {
+      display: grid;
+      gap: 0.45rem;
+      max-height: 220px;
+      overflow-y: auto;
+      padding: 0.75rem;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: var(--color-bg);
+      font-size: 0.82rem;
+    }
+
+    .main-nav .nav-list,
+    .main-nav .nav-list li,
+    .main-nav .nav-item,
+    .main-nav .nav-link {
+      list-style: none !important;
+      margin: 0;
+      padding: 0;
+    }
+
+    .main-nav .nav-list::before,
+    .main-nav .nav-list::after,
+    .main-nav .nav-item::before,
+    .main-nav .nav-item::after,
+    .main-nav .nav-link::before,
+    .main-nav .nav-link::after {
+      content: none !important;
+      display: none !important;
+    }
+
+    .main-nav .nav-link {
+      padding: 0.45rem 0.75rem;
+    }
+
+    main.staff-wrap {
+      display: block !important;
+      width: 100%;
+    }
+
+    .staff-card {
+      display: block;
+      width: 100%;
+      max-width: 1120px;
+      margin-inline: auto;
+    }
+
+    .staff-card.auth-box {
+      max-width: 480px;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    @media (max-width: 1024px) {
+      .main-nav .nav-link {
+        padding: 0.4rem 0.55rem;
+        font-size: 0.88rem;
+      }
+    }
+
+    /* ========== ปรับแต่งเฉพาะบนมือถือ (ไม่กระทบ Desktop) ========== */
+    @media (max-width: 768px) {
+      html,
+      body {
+        max-width: 100%;
+        overflow-x: clip;
+      }
+
+      .main-header {
+        position: relative;
+        z-index: 100;
+      }
+
+      .main-header .header-inner {
+        position: relative;
+      }
+
+      .nav-toggle {
+        position: relative;
+        z-index: 120;
+        pointer-events: auto;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      #primary-navigation.main-nav {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: var(--pea-purple-deep, #4A0D5E);
+        border-top: 1px solid rgba(255, 255, 255, 0.16);
+        box-shadow: 0 12px 24px rgba(24, 7, 36, 0.28);
+        padding: 0.5rem 0.75rem 0.85rem;
+        z-index: 110;
+      }
+
+      #primary-navigation.main-nav.is-open,
+      #primary-navigation.main-nav.open {
+        display: block !important;
+      }
+
+      #primary-navigation.main-nav .nav-list {
+        display: flex !important;
+        flex-direction: column;
+        gap: 0.25rem;
+        width: 100%;
+      }
+
+      #primary-navigation.main-nav .nav-item {
+        width: 100%;
+      }
+
+      #primary-navigation.main-nav .nav-link {
+        display: block;
+        width: 100%;
+        padding: 0.7rem 0.85rem;
+        border-radius: 8px;
+        color: #FFFFFF;
+        font-size: 0.95rem;
+        box-sizing: border-box;
+      }
+
+      #primary-navigation.main-nav .nav-link.active,
+      #primary-navigation.main-nav .nav-link:hover {
+        background: rgba(255, 255, 255, 0.16);
+      }
+
+      .staff-wrap {
+        padding-inline: 0.75rem;
+        padding-block: 1.15rem 2.5rem;
+      }
+
+      .staff-card {
+        padding: 1.05rem 0.9rem 1.35rem;
+        border-radius: var(--radius-md);
+      }
+
+      .dash-head {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .dash-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .dash-head-actions {
+        width: 100%;
+        justify-content: stretch;
+      }
+
+      .dash-head-actions button {
+        flex: 1 1 120px;
+        min-height: 42px;
+      }
+
+      .admin-search-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.6rem;
+        padding: 0.75rem;
+      }
+
+      .admin-search-bar .combo-wrap {
+        flex: none;
+        width: 100%;
+      }
+
+      .admin-search-bar .combo-input {
+        height: 44px;
+        font-size: 16px;
+      }
+
+      .admin-search-bar .combo-list {
+        max-height: 210px;
+      }
+
+      .admin-search-bar #btn-clear-search {
+        width: 100%;
+        height: 44px;
+      }
+
+      .admin-search-summary {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.6rem;
+        padding: 0.8rem 0.85rem;
+      }
+
+      .admin-search-metrics {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.4rem 0.6rem;
+      }
+
+      /* แปลงตารางรายการจองรถ & ตารางกระจายสิทธิ์ เป็นการ์ดแนวตั้งอ่านง่าย */
+      .dash-table-wrap {
+        overflow: visible;
+        border: 0;
+        border-radius: 0;
+      }
+
+      .dash-table,
+      .dash-table thead,
+      .dash-table tbody,
+      .dash-table tr,
+      .dash-table th,
+      .dash-table td {
+        display: block;
+        width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box;
+      }
+
+      .dash-table thead {
+        display: none;
+      }
+
+      .dash-table tr {
+        background: #FFFFFF;
+        border: 1px solid var(--color-border-strong);
+        border-left: 4px solid var(--pea-purple);
+        border-radius: var(--radius-md);
+        padding: 0.75rem 0.85rem;
+        margin-bottom: 0.75rem;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .dash-table td {
+        padding: 0.35rem 0;
+        border: 0;
+        border-bottom: 1px dashed var(--color-border);
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+
+      .dash-table td:last-child {
+        border-bottom: 0;
+        padding-top: 0.55rem;
+      }
+
+      /* ป้ายหัวข้อกำกับในตารางรายการจองรถ (7 คอลัมน์) */
+      #bookings-tbody td:nth-child(1)::before { content: "รหัสจอง: "; font-weight: 700; color: var(--pea-purple-deep); }
+      #bookings-tbody td:nth-child(2)::before { content: "วันที่ / เวลา: "; font-weight: 700; color: var(--pea-purple-deep); }
+      #bookings-tbody td:nth-child(3)::before { content: "ผู้ใช้งานรถ: "; font-weight: 700; color: var(--pea-purple-deep); }
+      #bookings-tbody td:nth-child(4)::before { content: "รถ / วัตถุประสงค์: "; font-weight: 700; color: var(--pea-purple-deep); }
+      #bookings-tbody td:nth-child(5)::before { content: "ไมล์ / ระยะทาง: "; font-weight: 700; color: var(--pea-purple-deep); }
+      #bookings-tbody td:nth-child(6)::before { content: "สถานะ: "; font-weight: 700; color: var(--pea-purple-deep); }
+
+      /* ป้ายหัวข้อกำกับในตารางกระจายสิทธิ์บัญชี (6 คอลัมน์) */
+      #users-tbody td:nth-child(1)::before { content: "รหัสพนักงาน: "; font-weight: 700; color: var(--pea-purple-deep); }
+      #users-tbody td:nth-child(2)::before { content: "ชื่อ-นามสกุล: "; font-weight: 700; color: var(--pea-purple-deep); }
+      #users-tbody td:nth-child(3)::before { content: "แผนก: "; font-weight: 700; color: var(--pea-purple-deep); }
+      #users-tbody td:nth-child(4)::before { content: "สิทธิ์: "; font-weight: 700; color: var(--pea-purple-deep); }
+      #users-tbody td:nth-child(5)::before { content: "สถานะบัญชี: "; font-weight: 700; color: var(--pea-purple-deep); }
+
+      .booking-actions,
+      .user-actions {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.45rem;
+      }
+
+      .booking-actions > *,
+      .user-actions > * {
+        width: 100%;
+        min-height: 38px;
+      }
+
+      .footer-bottom {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.35rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="main-header" role="banner">
+    <div class="container header-inner">
+      <a class="brand-logo" href="index.html">
+        <img
+          class="brand-icon"
+          src="assets/img/pea-logo.png"
+          alt="ตราสัญลักษณ์การไฟฟ้าส่วนภูมิภาค"
+          onerror="this.style.display='none'"
+        />
+        <span class="brand-info">
+          <span class="brand-name">PEA VEHICLE BOOKING</span>
+          <span class="brand-subtitle">ระบบจัดการการจองรถสำหรับเจ้าหน้าที่</span>
+        </span>
+      </a>
+      <button
+        type="button"
+        class="nav-toggle"
+        aria-label="เปิดหรือปิดเมนูนำทาง"
+        aria-expanded="false"
+        aria-controls="primary-navigation"
+      >
+        <span aria-hidden="true">☰</span>
+      </button>
+      <nav id="primary-navigation" class="main-nav" aria-label="เมนูหลัก">
+        <ul class="nav-list" style="display: contents;">
+          <li class="nav-item"><a class="nav-link" href="index.html">หน้าแรก</a></li>
+          <li class="nav-item"><a class="nav-link" href="request.html">จองรถใช้งาน</a></li>
+          <li class="nav-item"><a class="nav-link" href="calendar.html">ปฏิทินการจอง</a></li>
+          <li class="nav-item"><a class="nav-link active" href="staff.html">เจ้าหน้าที่</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container staff-wrap">
+    <!-- มุมมอง: เข้าสู่ระบบ / สมัครสมาชิกเจ้าหน้าที่ -->
+    <section id="auth-view" class="staff-card auth-box" aria-label="เข้าสู่ระบบเจ้าหน้าที่">
+      <h1 style="margin:0 0 0.25rem;color:var(--pea-purple-deep);font-size:var(--text-xl);">
+        พื้นที่สำหรับเจ้าหน้าที่ PEA
+      </h1>
+      <p style="margin:0 0 1.25rem;font-size:var(--text-sm);color:var(--color-text-muted);">
+        บุคลากรการไฟฟ้าส่วนภูมิภาคสาขาหาดใหญ่ — สมัครด้วยรหัสเชิญแล้วใช้งานได้ทันที
+      </p>
+
+      <div class="staff-tabs" role="tablist">
+        <button type="button" class="staff-tab-btn is-active" data-auth-tab="login">เข้าสู่ระบบ</button>
+        <button type="button" class="staff-tab-btn" data-auth-tab="register">สมัครบัญชีเจ้าหน้าที่</button>
+      </div>
+
+      <!-- ฟอร์มเข้าสู่ระบบ -->
+      <form id="login-form" class="pea-form">
+        <div class="staff-notice">
+          <strong>บัญชีแอดมินสำหรับทดสอบ:</strong> รหัสพนักงาน <code>admin</code> / รหัสผ่าน <code>pea1234</code>
+        </div>
+        <label class="pea-field">
+          <span>รหัสพนักงาน / Username</span>
+          <input type="text" id="login-username" required autocomplete="username" placeholder="เช่น admin หรือ 509709" />
+        </label>
+        <label class="pea-field">
+          <span>รหัสผ่าน</span>
+          <input type="password" id="login-password" required autocomplete="current-password" placeholder="กรอกรหัสผ่าน" />
+        </label>
+        <button type="submit" id="btn-login" class="btn-primary" style="width:100%;">เข้าสู่ระบบเจ้าหน้าที่</button>
+        <div id="login-msg"></div>
+      </form>
+
+      <!-- ฟอร์มสมัครสมาชิกเจ้าหน้าที่ (อนุมัติอัตโนมัติ) -->
+      <form id="register-form" class="pea-form" hidden>
+        <div class="staff-notice">
+          <strong>อนุมัติอัตโนมัติ:</strong> กรอก <strong>รหัสเชิญเจ้าหน้าที่</strong> (เดโม: <code>PEA-HYA-2026</code>) แล้วเข้าสู่ระบบได้ทันทีโดยไม่ต้องรอ Admin กดอนุมัติ
+        </div>
+        <label class="pea-field">
+          <span>รหัสพนักงาน / Username</span>
+          <input type="text" id="reg-username" required placeholder="เช่น 509709 (ภาษาอังกฤษ/ตัวเลข 4-20 ตัว)" />
+        </label>
+        <label class="pea-field">
+          <span>ชื่อ-นามสกุล</span>
+          <input type="text" id="reg-fullname" required placeholder="เช่น นายสมชาย ใจดี" />
+        </label>
+        <label class="pea-field">
+          <span>แผนก / ตำแหน่ง</span>
+          <input type="text" id="reg-dept" value="ปฏิบัติการและบำรุงรักษา" required />
+        </label>
+        <label class="pea-field">
+          <span>รหัสผ่าน (อย่างน้อย 6 ตัวอักษร)</span>
+          <input type="password" id="reg-password" minlength="6" required placeholder="ตั้งรหัสผ่าน" />
+        </label>
+        <label class="pea-field">
+          <span>ยืนยันรหัสผ่าน</span>
+          <input type="password" id="reg-password2" minlength="6" required placeholder="กรอกรหัสผ่านอีกครั้ง" />
+        </label>
+        <label class="pea-field">
+          <span>รหัสเชิญเจ้าหน้าที่ (Staff Invite Code)</span>
+          <input type="password" id="reg-invite" required placeholder="ขอรหัสจากหัวหน้าแผนก / แอดมิน" />
+        </label>
+        <button type="submit" id="btn-register" class="btn-primary" style="width:100%;">สมัครและเปิดใช้งานทันที</button>
+        <div id="register-msg"></div>
+      </form>
+    </section>
+
+    <!-- มุมมอง: แดชบอร์ดเจ้าหน้าที่ -->
+    <section id="dashboard-view" class="staff-card" hidden aria-label="แดชบอร์ดจัดการการจองรถ">
+      <div class="dash-head">
+        <div>
+          <h1 style="margin:0;color:var(--pea-purple-deep);font-size:var(--text-xl);">
+            จัดการการจองรถ (ผปบ.กฟส.หาดใหญ่)
+          </h1>
+          <div style="font-size:var(--text-sm);color:var(--color-text-muted);margin-top:0.2rem;">
+            ผู้ใช้งาน: <strong id="current-user-name">-</strong>
+            <span id="current-user-role" class="role-badge" style="margin-left:0.35rem;">-</span>
+            <span id="sync-status-text" style="margin-left:0.5rem;font-size:0.8rem;">ซิงก์อัตโนมัติทุก 10 วิ</span>
+          </div>
+        </div>
+        <div class="dash-head-actions">
+          <button type="button" id="btn-refresh" class="btn-secondary">รีเฟรชข้อมูล</button>
+          <button type="button" id="btn-logout" class="btn-outline">ออกจากระบบ</button>
+        </div>
+      </div>
+
+      <div class="dash-stats">
+        <div class="stat-tile"><strong id="stat-total">0</strong>รายการจองทั้งหมด</div>
+        <div class="stat-tile"><strong id="stat-booked">0</strong>จองสำเร็จ</div>
+        <div class="stat-tile"><strong id="stat-returned">0</strong>คืนรถแล้ว</div>
+        <div class="stat-tile"><strong id="stat-distance">0</strong>รวมระยะทาง (กม.)</div>
+      </div>
+
+      <!-- รายการจองรถและเลขไมล์ -->
+      <div class="dash-section">
+        <div class="dash-section-head">
+          <h2 style="margin:0;font-size:var(--text-lg);color:var(--pea-purple-deep);">
+            รายการจองรถและเลขไมล์รับ–คืน (PEA VEHICLE BOOKING)
+          </h2>
+        </div>
+
+        <!-- ช่องค้นหาชื่อพนักงาน (เฉพาะ Admin) แบบ Custom Combo Dropdown -->
+        <div id="admin-search-bar" class="admin-search-bar" hidden>
+          <div class="combo-wrap" id="admin-booker-combo">
+            <input
+              type="text"
+              id="admin-booker-search"
+              class="combo-input"
+              autocomplete="off"
+              placeholder="-- พิมพ์ค้นหาหรือคลิกเลือกชื่อพนักงาน --"
+              aria-label="ค้นหาชื่อพนักงาน"
+            />
+            <span class="combo-arrow" aria-hidden="true">▾</span>
+            <ul class="combo-list" id="admin-booker-list" role="listbox"></ul>
+          </div>
+          <button type="button" id="btn-clear-search" class="btn-secondary" style="height:38px;padding:0 0.85rem;">ล้างการค้นหา</button>
+        </div>
+
+        <div id="admin-search-summary" class="admin-search-summary" hidden></div>
+
+        <div class="dash-table-wrap">
+          <table class="dash-table">
+            <thead>
+              <tr>
+                <th>รหัสจอง</th>
+                <th>วันที่ / เวลา</th>
+                <th>ผู้ใช้งานรถ</th>
+                <th>รถ / วัตถุประสงค์</th>
+                <th>ไมล์รับ / ไมล์คืน / ระยะทาง</th>
+                <th>สถานะ</th>
+                <th>การจัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="bookings-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- เฉพาะ Admin: จัดการบัญชีและกระจายสิทธิ์เจ้าหน้าที่ -->
+      <div id="admin-users-section" class="dash-section" hidden>
+        <h2 style="margin:0 0 0.65rem;font-size:var(--text-lg);color:var(--pea-purple-deep);">
+          กระจายสิทธิ์และจัดการบัญชีเจ้าหน้าที่ (เฉพาะ Admin)
+        </h2>
+        <div class="dash-table-wrap">
+          <table class="dash-table">
+            <thead>
+              <tr>
+                <th>รหัสพนักงาน</th>
+                <th>ชื่อ-นามสกุล</th>
+                <th>แผนก</th>
+                <th>สิทธิ์</th>
+                <th>สถานะบัญชี</th>
+                <th>การจัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="users-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="dash-section">
+        <h2 style="margin:0 0 0.65rem;font-size:var(--text-lg);color:var(--pea-purple-deep);">
+          ประวัติการทำงาน (Audit Log)
+        </h2>
+        <div id="audit-log-list" class="log-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="main-footer" role="contentinfo">
+    <div class="container">
+      <div class="footer-bottom">
+        <span>การไฟฟ้าส่วนภูมิภาคสาขาหาดใหญ่</span>
+        <span>PEA VEHICLE BOOKING – ระบบเจ้าหน้าที่</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js" defer></script>
+  <script>
+    (() => {
+      // จัดการเมนู 3 ขีดบนมือถือโดยตรง (ป้องกัน assets/js/main.js สลับคลาสซ้อน)
+      const navToggleBtn = document.querySelector(".nav-toggle");
+      const primaryNav = document.getElementById("primary-navigation");
+
+      function closeMobileNav() {
+        if (!primaryNav || !navToggleBtn) return;
+        primaryNav.classList.remove("is-open", "open");
+        navToggleBtn.setAttribute("aria-expanded", "false");
+      }
+
+      if (navToggleBtn && primaryNav) {
+        navToggleBtn.addEventListener(
+          "click",
+          (e) => {
+            if (window.innerWidth > 768) return;
+            e.preventDefault();
+            e.stopPropagation();
+            e.stopImmediatePropagation();
+            const willOpen = !primaryNav.classList.contains("is-open");
+            primaryNav.classList.toggle("is-open", willOpen);
+            primaryNav.classList.toggle("open", willOpen);
+            navToggleBtn.setAttribute("aria-expanded", String(willOpen));
+          },
+          true
+        );
+
+        primaryNav.querySelectorAll("a").forEach((link) => {
+          link.addEventListener("click", closeMobileNav);
+        });
+
+        document.addEventListener("click", (e) => {
+          if (!primaryNav.contains(e.target) && !navToggleBtn.contains(e.target)) {
+            closeMobileNav();
+          }
+        });
+
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") closeMobileNav();
+        });
+      }
+    })();
+  </script>
+  <script>
+    (() => {
+      const API_URL = "https://script.google.com/macros/s/AKfycbz3UFuY2b94IF5sHXshYOokq4SCa6anuLyRPhLbiK6JeLfu4ksLOpjhhRnNFe06EPZg/exec";
+      const BOOKINGS_KEY = "pea_vehicle_bookings_v1";
+      const BOOKINGS_V2_KEY = "pea_vehicle_bookings_v2";
+      const USERS_KEY = "pea_staff_users_v1";
+      const SESSION_KEY = "pea_staff_session_v1";
+      const AUDIT_KEY = "pea_staff_audit_v1";
+      const STAFF_INVITE_CODE = "PEA-HYA-2026";
+      const POLL_INTERVAL_MS = 10000;
+
+      const authView = document.getElementById("auth-view");
+      const dashView = document.getElementById("dashboard-view");
+      const loginForm = document.getElementById("login-form");
+      const registerForm = document.getElementById("register-form");
+      const loginMsg = document.getElementById("login-msg");
+      const regMsg = document.getElementById("register-msg");
+
+      const currentUserName = document.getElementById("current-user-name");
+      const currentUserRole = document.getElementById("current-user-role");
+      const syncStatusText = document.getElementById("sync-status-text");
+      const bookingsTbody = document.getElementById("bookings-tbody");
+      const usersTbody = document.getElementById("users-tbody");
+      const adminUsersSection = document.getElementById("admin-users-section");
+      const adminSearchBar = document.getElementById("admin-search-bar");
+      const adminBookerCombo = document.getElementById("admin-booker-combo");
+      const adminBookerSearch = document.getElementById("admin-booker-search");
+      const adminBookerList = document.getElementById("admin-booker-list");
+      const btnClearSearch = document.getElementById("btn-clear-search");
+      const adminSearchSummary = document.getElementById("admin-search-summary");
+      const auditLogList = document.getElementById("audit-log-list");
+
+      let remoteBookingsCache = null;
+      let remoteUsersCache = null;
+      let remoteAuditCache = null;
+      let adminBookerNames = [];
+      let pollTimerId = null;
+      let isSyncing = false;
+
+      function escapeHtml(v) {
+        return String(v ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function formatTimeOnly(val) {
+        const s = String(val ?? "").trim();
+        if (!s) return "-";
+        const m = s.match(/(\d{1,2}:\d{2})/);
+        return m ? m[1] : s;
+      }
+
+      async function sha256(text) {
+        const buf = new TextEncoder().encode(String(text));
+        const hash = await crypto.subtle.digest("SHA-256", buf);
+        return Array.from(new Uint8Array(hash))
+          .map((b) => b.toString(16).padStart(2, "0"))
+          .join("");
+      }
+
+      function readJson(key, fallback) {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(key) || "null");
+          return parsed ?? fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      function writeJson(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch {
+          // ignore storage quota errors
+        }
+      }
+
+      function clearBookingCachesForRow(rowNum, id) {
+        [BOOKINGS_KEY, BOOKINGS_V2_KEY].forEach((key) => {
+          const current = readJson(key, []);
+          if (!Array.isArray(current)) return;
+          const next = current.filter((item) => {
+            const itemRow = Number(item?.rowNum || String(item?.id || "").replace(/^ROW-/i, "") || 0);
+            if (rowNum && itemRow === Number(rowNum)) return false;
+            if (id && String(item?.id || "") === String(id)) return false;
+            return true;
+          });
+          writeJson(key, next);
+        });
+      }
+
+      function getSession() {
+        try {
+          const raw = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null");
+          if (!raw?.username) return null;
+          return raw;
+        } catch {
+          return null;
+        }
+      }
+
+      function setSession(user) {
+        if (!user) {
+          sessionStorage.removeItem(SESSION_KEY);
+          return;
+        }
+        sessionStorage.setItem(
+          SESSION_KEY,
+          JSON.stringify({
+            username: user.username,
+            fullname: user.fullname,
+            role: user.role,
+            dept: user.dept,
+            token: user.token || ""
+          })
+        );
+      }
+
+      function buildApiUrl(action, extraParams = {}) {
+        const sep = API_URL.includes("?") ? "&" : "?";
+        const params = new URLSearchParams({
+          action,
+          _ts: String(Date.now()),
+          ...extraParams
+        });
+        return `${API_URL}${sep}${params.toString()}`;
+      }
+
+      async function fetchWithTimeout(url, options = {}, timeoutMs = 12000) {
+        const controller = new AbortController();
+        const timerId = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+          const res = await fetch(url, {
+            cache: "no-store",
+            redirect: "follow",
+            ...options,
+            signal: controller.signal
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return await res.json();
+        } finally {
+          clearTimeout(timerId);
+        }
+      }
+
+      async function apiGet(action, extraParams = {}) {
+        return fetchWithTimeout(buildApiUrl(action, extraParams), { method: "GET" });
+      }
+
+      async function apiPost(action, extra = {}) {
+        const session = getSession();
+        const payload = {
+          action,
+          token: session?.token || "",
+          actor: session?.username || "",
+          _ts: Date.now(),
+          ...extra
+        };
+        return fetchWithTimeout(buildApiUrl(action), {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+      }
+
+      function addLocalAudit(actor, action) {
+        const logs = readJson(AUDIT_KEY, []);
+        logs.unshift({
+          at: new Date().toLocaleString("th-TH"),
+          actor,
+          action
+        });
+        writeJson(AUDIT_KEY, logs.slice(0, 100));
+      }
+
+      async function ensureDefaultAdmin() {
+        const users = readJson(USERS_KEY, []);
+        if (users.some((u) => u.username === "admin")) return;
+        const hash = await sha256("pea1234");
+        users.push({
+          username: "admin",
+          fullname: "ผู้ดูแลระบบสาขาหาดใหญ่",
+          dept: "ผู้ดูแลระบบ",
+          passwordHash: hash,
+          role: "admin",
+          status: "approved",
+          createdAt: new Date().toISOString().slice(0, 10)
+        });
+        writeJson(USERS_KEY, users);
+      }
+
+      function showMsg(el, text, isError = false) {
+        if (!el) return;
+        el.innerHTML = `<div class="staff-alert ${isError ? "is-error" : "is-ok"}">${escapeHtml(text)}</div>`;
+      }
+
+      function stopRealtimeSync() {
+        if (pollTimerId) {
+          clearInterval(pollTimerId);
+          pollTimerId = null;
+        }
+      }
+
+      function startRealtimeSync() {
+        stopRealtimeSync();
+        pollTimerId = setInterval(() => {
+          if (!getSession()) {
+            stopRealtimeSync();
+            return;
+          }
+          if (document.visibilityState === "visible") {
+            syncRemoteDashboard(false);
+          }
+        }, POLL_INTERVAL_MS);
+      }
+
+      function renderAdminBookerCombo(filterText = "") {
+        if (!adminBookerList) return;
+        const q = filterText.trim().toLowerCase();
+        const matches = q
+          ? adminBookerNames.filter((name) => name.toLowerCase().includes(q))
+          : adminBookerNames;
+
+        if (!matches.length) {
+          adminBookerList.innerHTML = `<li class="combo-empty">ไม่พบรายชื่อพนักงาน</li>`;
+          return;
+        }
+
+        adminBookerList.innerHTML = matches
+          .map((name) => `<li class="combo-item" role="option" data-value="${escapeHtml(name)}">${escapeHtml(name)}</li>`)
+          .join("");
+      }
+
+      adminBookerSearch?.addEventListener("focus", () => {
+        renderAdminBookerCombo(adminBookerSearch.value);
+        adminBookerList?.classList.add("is-open");
+      });
+
+      adminBookerSearch?.addEventListener("input", () => {
+        renderAdminBookerCombo(adminBookerSearch.value);
+        adminBookerList?.classList.add("is-open");
+        renderBookingsTable();
+      });
+
+      adminBookerList?.addEventListener("mousedown", (e) => {
+        const item = e.target.closest(".combo-item");
+        if (!item) return;
+        e.preventDefault();
+        if (adminBookerSearch) adminBookerSearch.value = item.dataset.value || "";
+        adminBookerList.classList.remove("is-open");
+        renderBookingsTable();
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!adminBookerCombo?.contains(e.target)) {
+          adminBookerList?.classList.remove("is-open");
+        }
+      });
+
+      btnClearSearch?.addEventListener("click", () => {
+        if (!adminBookerSearch) return;
+        adminBookerSearch.value = "";
+        adminBookerList?.classList.remove("is-open");
+        adminBookerSearch.focus();
+        renderBookingsTable();
+      });
+
+      document.querySelectorAll("[data-auth-tab]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const tab = btn.getAttribute("data-auth-tab");
+          document.querySelectorAll("[data-auth-tab]").forEach((b) => {
+            b.classList.toggle("is-active", b === btn);
+          });
+          if (loginForm) loginForm.hidden = tab !== "login";
+          if (registerForm) registerForm.hidden = tab !== "register";
+          if (loginMsg) loginMsg.innerHTML = "";
+          if (regMsg) regMsg.innerHTML = "";
+        });
+      });
+
+      registerForm?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const regBtn = document.getElementById("btn-register");
+        const username = document.getElementById("reg-username").value.trim().toLowerCase();
+        const fullname = document.getElementById("reg-fullname").value.trim();
+        const dept = document.getElementById("reg-dept").value.trim();
+        const pass1 = document.getElementById("reg-password").value;
+        const pass2 = document.getElementById("reg-password2").value;
+        const invite = document.getElementById("reg-invite").value.trim();
+
+        if (!/^[a-z0-9._-]{4,20}$/.test(username)) {
+          showMsg(regMsg, "รหัสพนักงานต้องเป็นภาษาอังกฤษหรือตัวเลข 4-20 ตัวอักษร", true);
+          return;
+        }
+        if (pass1 !== pass2) {
+          showMsg(regMsg, "รหัสผ่านและยืนยันรหัสผ่านไม่ตรงกัน", true);
+          return;
+        }
+        if (invite !== STAFF_INVITE_CODE) {
+          showMsg(regMsg, "รหัสเชิญเจ้าหน้าที่ไม่ถูกต้อง ไม่สามารถสมัครได้", true);
+          return;
+        }
+
+        if (regBtn) regBtn.disabled = true;
+        const passwordHash = await sha256(pass1);
+
+        try {
+          const res = await apiPost("register_staff", {
+            username,
+            fullname,
+            dept,
+            passwordHash,
+            inviteCode: invite,
+            role: "officer",
+            status: "approved",
+            autoApprove: true
+          });
+          if (res && res.ok === false) {
+            showMsg(regMsg, res.message || "ไม่สามารถสมัครบัญชีได้", true);
+            return;
+          }
+          const users = readJson(USERS_KEY, []);
+          const idx = users.findIndex((u) => u.username === username);
+          const approvedUser = {
+            username,
+            fullname,
+            dept,
+            passwordHash,
+            role: "officer",
+            status: "approved",
+            createdAt: new Date().toISOString().slice(0, 10)
+          };
+          if (idx >= 0) users[idx] = { ...users[idx], ...approvedUser };
+          else users.push(approvedUser);
+          writeJson(USERS_KEY, users);
+
+          registerForm.reset();
+          showMsg(regMsg, "สมัครบัญชีและอนุมัติอัตโนมัติเรียบร้อยแล้ว สามารถเข้าสู่ระบบได้ทันที");
+          return;
+        } catch {
+          const users = readJson(USERS_KEY, []);
+          if (users.some((u) => u.username === username)) {
+            showMsg(regMsg, "รหัสพนักงานนี้ถูกสมัครไว้แล้ว (หากลืมรหัส ให้ Admin ลบยูสเดิมก่อน)", true);
+            return;
+          }
+          users.push({
+            username,
+            fullname,
+            dept,
+            passwordHash,
+            role: "officer",
+            status: "approved",
+            createdAt: new Date().toISOString().slice(0, 10)
+          });
+          writeJson(USERS_KEY, users);
+          addLocalAudit(username, `สมัครบัญชีเจ้าหน้าที่และอนุมัติอัตโนมัติ (${fullname}) [ออฟไลน์]`);
+          registerForm.reset();
+          showMsg(regMsg, "สมัครและเปิดใช้งานบัญชีเรียบร้อยแล้ว สามารถเข้าสู่ระบบได้ทันที");
+        } finally {
+          if (regBtn) regBtn.disabled = false;
+        }
+      });
+
+      loginForm?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const loginBtn = document.getElementById("btn-login");
+        const username = document.getElementById("login-username").value.trim().toLowerCase();
+        const password = document.getElementById("login-password").value;
+
+        if (loginBtn) loginBtn.disabled = true;
+        const hash = await sha256(password);
+
+        try {
+          const res = await apiPost("login", { username, passwordHash: hash, password });
+          if (res && (res.ok === true || res.success === true || res.token || res.user)) {
+            const u = res.user || res.data || res;
+            setSession({
+              username: u.username || username,
+              fullname: u.fullname || username,
+              role: u.role || "officer",
+              dept: u.dept || "ปฏิบัติการและบำรุงรักษา",
+              token: res.token || u.token || ""
+            });
+            await renderApp();
+            return;
+          }
+          if (res && res.ok === false) {
+            showMsg(loginMsg, res.message || "เข้าสู่ระบบไม่สำเร็จ", true);
+            return;
+          }
+        } catch {
+          // fallback to local auth when remote API is unreachable
+        } finally {
+          if (loginBtn) loginBtn.disabled = false;
+        }
+
+        const users = readJson(USERS_KEY, []);
+        const user = users.find((u) => u.username === username);
+        if (!user) {
+          showMsg(loginMsg, "ไม่พบบัญชีเจ้าหน้าที่นี้ในระบบ", true);
+          return;
+        }
+        if (hash !== user.passwordHash) {
+          showMsg(loginMsg, "รหัสผ่านไม่ถูกต้อง", true);
+          return;
+        }
+        if (user.status === "suspended") {
+          showMsg(loginMsg, "บัญชีนี้ถูกระงับการใช้งานชั่วคราว", true);
+          return;
+        }
+
+        setSession(user);
+        addLocalAudit(user.username, "เข้าสู่ระบบเจ้าหน้าที่ [ออฟไลน์]");
+        await renderApp();
+      });
+
+      document.getElementById("btn-logout")?.addEventListener("click", async () => {
+        stopRealtimeSync();
+        const s = getSession();
+        if (s) {
+          try {
+            await apiPost("logout", { username: s.username });
+          } catch {
+            addLocalAudit(s.username, "ออกจากระบบ [ออฟไลน์]");
+          }
+        }
+        remoteBookingsCache = null;
+        remoteUsersCache = null;
+        remoteAuditCache = null;
+        adminBookerNames = [];
+        if (adminBookerSearch) adminBookerSearch.value = "";
+        if (adminBookerList) adminBookerList.classList.remove("is-open");
+        if (adminSearchSummary) adminSearchSummary.hidden = true;
+        setSession(null);
+        await renderApp();
+      });
+
+      document.getElementById("btn-refresh")?.addEventListener("click", async () => {
+        await syncRemoteDashboard(true);
+      });
+
+      async function fetchBookingsList() {
+        try {
+          const getRes = await apiGet("listBookings");
+          if (getRes && getRes.ok !== false) {
+            const list = Array.isArray(getRes)
+              ? getRes
+              : (getRes?.records ?? getRes?.items ?? getRes?.data);
+            if (Array.isArray(list)) return list;
+          }
+        } catch {
+          // fallback to POST
+        }
+
+        const postRes = await apiPost("listBookings");
+        if (postRes && postRes.ok === false) {
+          throw new Error(postRes.message || "LIST_BOOKINGS_FAILED");
+        }
+        const list = Array.isArray(postRes)
+          ? postRes
+          : (postRes?.records ?? postRes?.items ?? postRes?.data);
+        if (!Array.isArray(list)) throw new Error("INVALID_BOOKINGS_PAYLOAD");
+        return list;
+      }
+
+      async function syncRemoteDashboard(force = false) {
+        const session = getSession();
+        if (!session) return;
+        if (isSyncing && !force) return;
+        isSyncing = true;
+        if (syncStatusText) syncStatusText.textContent = "กำลังซิงก์...";
+
+        let bookingsOk = false;
+        try {
+          try {
+            const list = await fetchBookingsList();
+            remoteBookingsCache = list;
+            writeJson(BOOKINGS_KEY, list);
+            writeJson(BOOKINGS_V2_KEY, list);
+            bookingsOk = true;
+          } catch {
+            bookingsOk = false;
+          }
+
+          if (session.token) {
+            if (session.role === "admin") {
+              try {
+                const usrRes = await apiGet("listUsers", { token: session.token });
+                const list = usrRes?.users ?? usrRes?.items ?? usrRes?.data;
+                if (Array.isArray(list)) {
+                  remoteUsersCache = list;
+                  writeJson(USERS_KEY, list);
+                }
+              } catch {
+                // ignore transient error
+              }
+            }
+
+            try {
+              const logRes = await apiGet("listAudit", { token: session.token });
+              const list = logRes?.logs ?? logRes?.items ?? logRes?.data;
+              if (Array.isArray(list)) {
+                remoteAuditCache = list;
+              }
+            } catch {
+              // ignore transient error
+            }
+          }
+
+          renderDashboard();
+          const nowText = new Date().toLocaleTimeString("th-TH", { hour12: false });
+          if (syncStatusText) {
+            syncStatusText.textContent = bookingsOk
+              ? `อัปเดตล่าสุด ${nowText} (ทุก 10 วิ)`
+              : `ดึงชีตไม่สำเร็จ (${nowText}) — ตรวจสิทธิ์/การ Deploy`;
+          }
+        } finally {
+          isSyncing = false;
+        }
+      }
+
+      async function handleCancelBooking(btn) {
+        const session = getSession();
+        if (!session?.token) {
+          alert("กรุณาเข้าสู่ระบบใหม่ก่อนยกเลิกการจอง");
+          return;
+        }
+
+        const rowNum = Number(btn.dataset.row || 0);
+        const id = btn.dataset.id || (rowNum ? `ROW-${rowNum}` : "");
+        const bookerName = btn.dataset.name || "";
+        const vehicle = btn.dataset.vehicle || "";
+
+        const ok = window.confirm(
+          `ยืนยันยกเลิกการจอง ${id || ""} ของ "${bookerName}" (${vehicle})?\nระบบจะลบข้อมูลออกจาก Google Sheet และคืนโควต้าทันที`
+        );
+        if (!ok) return;
+
+        const prevText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = "กำลังยกเลิก...";
+
+        try {
+          const res = await apiPost("cancel_booking", {
+            rowNum,
+            trackingCode: id,
+            id,
+            bookerName,
+            vehicle
+          });
+          if (!res || res.ok === false) {
+            alert(res?.message || "ยกเลิกการจองไม่สำเร็จ");
+            btn.disabled = false;
+            btn.textContent = prevText;
+            return;
+          }
+
+          if (Array.isArray(remoteBookingsCache)) {
+            remoteBookingsCache = remoteBookingsCache.filter((item) => {
+              const itemRow = Number(item?.rowNum || String(item?.id || "").replace(/^ROW-/i, "") || 0);
+              if (rowNum && itemRow === rowNum) return false;
+              if (id && String(item?.id || "") === id) return false;
+              return true;
+            });
+          }
+          clearBookingCachesForRow(rowNum, id);
+          addLocalAudit(session.username, `ยกเลิกและลบการจอง ${id || rowNum} (${bookerName} / ${vehicle})`);
+          await syncRemoteDashboard(true);
+        } catch (err) {
+          alert(`เชื่อมต่อ Google Sheet ไม่สำเร็จ: ${err.message || err}`);
+          btn.disabled = false;
+          btn.textContent = prevText;
+        }
+      }
+
+      function renderBookingsTable() {
+        if (!bookingsTbody) return;
+        const session = getSession();
+        const isAdmin = session?.role === "admin";
+        const rawBookings = remoteBookingsCache ?? readJson(BOOKINGS_KEY, []);
+        const allList = Array.isArray(rawBookings) ? rawBookings : [];
+
+        // สรุปตัวเลขภาพรวมด้านบน (ทั้งหมด)
+        let returnedCount = 0;
+        let totalDistance = 0;
+        const uniqueNames = new Set();
+
+        allList.forEach((b) => {
+          const nm = String(b.bookerName || "").trim();
+          if (nm) uniqueNames.add(nm);
+          const hasStart = b.mileageStart !== "" && b.mileageStart != null;
+          const hasEnd = b.mileageEnd !== "" && b.mileageEnd != null;
+          const isReturned = hasEnd || b.status === "คืนรถแล้ว" || b.status === "คืนรถสำเร็จ";
+          if (isReturned) returnedCount += 1;
+          if (hasStart && hasEnd) {
+            const d = Number(b.mileageEnd) - Number(b.mileageStart);
+            if (!Number.isNaN(d) && d >= 0) totalDistance += d;
+          }
+        });
+
+        document.getElementById("stat-total").textContent = String(allList.length);
+        document.getElementById("stat-booked").textContent = String(allList.length - returnedCount);
+        document.getElementById("stat-returned").textContent = String(returnedCount);
+        document.getElementById("stat-distance").textContent = String(totalDistance);
+
+        // เติมรายชื่อใน Custom Combo Dropdown สำหรับ Admin ค้นหา
+        if (adminSearchBar) {
+          adminSearchBar.hidden = !isAdmin;
+        }
+        if (isAdmin) {
+          adminBookerNames = Array.from(uniqueNames).sort((a, b) => a.localeCompare(b, "th"));
+          renderAdminBookerCombo(adminBookerSearch?.value || "");
+        }
+
+        // กรองรายการตามชื่อที่ Admin ค้นหา
+        const query = isAdmin ? (adminBookerSearch?.value || "").trim() : "";
+        const qLower = query.toLowerCase();
+        const list = query
+          ? allList.filter((b) => String(b.bookerName || "").toLowerCase().includes(qLower))
+          : allList;
+
+        // แสดงกล่องสรุปชื่อพนักงานและประวัติการจองเมื่อมีการค้นหา
+        if (adminSearchSummary) {
+          if (isAdmin && query) {
+            let qReturned = 0;
+            let qDistance = 0;
+            const matchedNames = new Set();
+
+            list.forEach((b) => {
+              const nm = String(b.bookerName || "").trim();
+              if (nm) matchedNames.add(nm);
+              const hasStart = b.mileageStart !== "" && b.mileageStart != null;
+              const hasEnd = b.mileageEnd !== "" && b.mileageEnd != null;
+              if (hasEnd || b.status === "คืนรถแล้ว" || b.status === "คืนรถสำเร็จ") {
+                qReturned += 1;
+              }
+              if (hasStart && hasEnd) {
+                const d = Number(b.mileageEnd) - Number(b.mileageStart);
+                if (!Number.isNaN(d) && d >= 0) qDistance += d;
+              }
+            });
+
+            const titleName = matchedNames.size === 1
+              ? Array.from(matchedNames)[0]
+              : query;
+
+            adminSearchSummary.hidden = false;
+            adminSearchSummary.innerHTML = `
+              <div>ประวัติการใช้งานรถของ: <strong>${escapeHtml(titleName)}</strong></div>
+              <div class="admin-search-metrics">
+                <span>จองทั้งหมด <strong>${list.length}</strong> รายการ</span>
+                <span>กำลังใช้/จองสำเร็จ <strong>${list.length - qReturned}</strong></span>
+                <span>คืนรถแล้ว <strong>${qReturned}</strong></span>
+                <span>รวมระยะทาง <strong>${qDistance}</strong> กม.</span>
+              </div>
+            `;
+          } else {
+            adminSearchSummary.hidden = true;
+            adminSearchSummary.innerHTML = "";
+          }
+        }
+
+        if (!list.length) {
+          bookingsTbody.innerHTML = query
+            ? `<tr><td colspan="7" style="text-align:center;color:var(--color-text-muted);padding:1.25rem;">ไม่พบประวัติการจองรถของ "${escapeHtml(query)}"</td></tr>`
+            : `<tr><td colspan="7" style="text-align:center;color:var(--color-text-muted);padding:1.25rem;">ยังไม่มีรายการจองรถ</td></tr>`;
+          return;
+        }
+
+        bookingsTbody.innerHTML = list
+          .map((b) => {
+            const hasStart = b.mileageStart !== "" && b.mileageStart != null;
+            const hasEnd = b.mileageEnd !== "" && b.mileageEnd != null;
+            const isReturned = hasEnd || b.status === "คืนรถแล้ว" || b.status === "คืนรถสำเร็จ";
+            const dist = hasStart && hasEnd ? `${Number(b.mileageEnd) - Number(b.mileageStart)} กม.` : "-";
+            const displayStatus = isReturned
+              ? "คืนรถแล้ว"
+              : (b.status && !/รอเบิกกุญแจ/i.test(b.status) ? b.status : "จองสำเร็จ");
+
+            const startFmt = formatTimeOnly(b.startTime);
+            const endFmt = formatTimeOnly(b.endTime);
+
+            const mileageCell = isReturned
+              ? `${escapeHtml(hasStart ? b.mileageStart : "-")} / ${escapeHtml(hasEnd ? b.mileageEnd : "-")} / <strong>${escapeHtml(dist)}</strong>`
+              : `<span style="color:var(--color-text-muted);">รอคืนรถ</span>`;
+
+            const rowNum = b.rowNum || String(b.id || "").replace(/^ROW-/i, "");
+            const trackUrl =
+              `track.html?row=${encodeURIComponent(rowNum)}` +
+              `&id=${encodeURIComponent(b.id || "")}` +
+              `&name=${encodeURIComponent(b.bookerName || "")}` +
+              `&vehicle=${encodeURIComponent(b.vehicle || "")}` +
+              `&date=${encodeURIComponent(b.bookingDate || "")}`;
+
+            const actionCell = isReturned
+              ? `<span class="role-badge is-ok">คืนรถสำเร็จ</span>`
+              : `
+                <div class="booking-actions">
+                  <a href="${trackUrl}" class="btn-return-car">คืนรถ</a>
+                  <button
+                    type="button"
+                    class="btn-cancel-booking"
+                    data-row="${escapeHtml(rowNum)}"
+                    data-id="${escapeHtml(b.id || "")}"
+                    data-name="${escapeHtml(b.bookerName || "")}"
+                    data-vehicle="${escapeHtml(b.vehicle || "")}"
+                  >ยกเลิกจอง</button>
+                </div>
+              `;
+
+            return `
+              <tr>
+                <td><strong>${escapeHtml(b.id || "-")}</strong></td>
+                <td>
+                  ${escapeHtml(b.bookingDate || "-")}<br />
+                  <span style="color:var(--color-text-muted);font-size:0.8rem;">${escapeHtml(startFmt)}–${escapeHtml(endFmt)} น.</span>
+                </td>
+                <td><strong>${escapeHtml(b.bookerName || "-")}</strong></td>
+                <td>
+                  <strong>${escapeHtml(b.vehicle || "-")}</strong><br />
+                  <span style="color:var(--color-text-muted);font-size:0.8rem;">${escapeHtml(b.purpose || "-")}</span>
+                </td>
+                <td>${mileageCell}</td>
+                <td><span class="role-badge ${isReturned ? "is-ok" : "is-booked"}">${escapeHtml(displayStatus)}</span></td>
+                <td>${actionCell}</td>
+              </tr>
+            `;
+          })
+          .join("");
+
+        bookingsTbody.querySelectorAll(".btn-cancel-booking").forEach((btn) => {
+          btn.addEventListener("click", () => handleCancelBooking(btn));
+        });
+      }
+
+      function renderUsersTable() {
+        const session = getSession();
+        if (!session || session.role !== "admin" || !adminUsersSection || !usersTbody) {
+          if (adminUsersSection) adminUsersSection.hidden = true;
+          return;
+        }
+        adminUsersSection.hidden = false;
+
+        const users = remoteUsersCache ?? readJson(USERS_KEY, []);
+        usersTbody.innerHTML = users
+          .map((u) => {
+            const isPrimaryAdmin = u.username === "admin";
+            const isSelf = u.username === session.username;
+            const isApproved = u.status === "approved";
+            const badgeClass = isApproved
+              ? "role-badge is-ok"
+              : u.status === "pending"
+              ? "role-badge is-pending"
+              : "role-badge";
+            const statusText = isApproved ? "อนุมัติแล้ว" : u.status === "pending" ? "รออนุมัติ" : "ระงับ";
+
+            const roleControl = isPrimaryAdmin
+              ? `<span class="role-badge is-admin">admin (หลัก)</span>`
+              : `
+                <select class="role-select" data-role-username="${escapeHtml(u.username)}" aria-label="สิทธิ์ของ ${escapeHtml(u.username)}">
+                  <option value="officer" ${u.role === "officer" ? "selected" : ""}>officer</option>
+                  <option value="admin" ${u.role === "admin" ? "selected" : ""}>admin</option>
+                </select>
+              `;
+
+            const approveBtn = !isApproved
+              ? `<button type="button" class="btn-primary" data-user-action="approve" data-username="${escapeHtml(u.username)}">อนุมัติ</button>`
+              : "";
+            const suspendBtn = isApproved
+              ? `<button type="button" class="btn-outline" data-user-action="suspend" data-username="${escapeHtml(u.username)}">ระงับ</button>`
+              : "";
+            const deleteBtn = !isSelf
+              ? `<button type="button" class="btn-danger-user" data-user-action="delete" data-username="${escapeHtml(u.username)}">ลบยูส</button>`
+              : "";
+
+            const actions = isPrimaryAdmin
+              ? `<span style="color:var(--color-text-muted);font-size:0.78rem;">บัญชีหลัก</span>`
+              : `${approveBtn}${suspendBtn}${deleteBtn}`;
+
+            return `
+              <tr>
+                <td><strong>${escapeHtml(u.username)}</strong></td>
+                <td>${escapeHtml(u.fullname)}</td>
+                <td>${escapeHtml(u.dept)}</td>
+                <td>${roleControl}</td>
+                <td><span class="${badgeClass}">${statusText}</span></td>
+                <td><div class="user-actions">${actions}</div></td>
+              </tr>
+            `;
+          })
+          .join("");
+
+        usersTbody.querySelectorAll("[data-role-username]").forEach((sel) => {
+          sel.addEventListener("change", async () => {
+            const current = getSession();
+            if (!current || current.role !== "admin") return;
+            const targetUsername = sel.getAttribute("data-role-username");
+            if (targetUsername === "admin") return;
+            const nextRole = sel.value === "admin" ? "admin" : "officer";
+
+            try {
+              const res = await apiPost("update_user_role", { username: targetUsername, role: nextRole });
+              if (res && res.ok !== false) {
+                await syncRemoteDashboard(true);
+                return;
+              }
+            } catch {
+              // fallback local
+            }
+
+            const list = readJson(USERS_KEY, []);
+            const idx = list.findIndex((u) => u.username === targetUsername);
+            if (idx < 0) return;
+            list[idx].role = nextRole;
+            writeJson(USERS_KEY, list);
+            remoteUsersCache = list;
+            addLocalAudit(current.username, `เปลี่ยนสิทธิ์บัญชี ${targetUsername} เป็น ${nextRole} [ออฟไลน์]`);
+            renderDashboard();
+          });
+        });
+
+        usersTbody.querySelectorAll("[data-user-action]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const current = getSession();
+            if (!current || current.role !== "admin") return;
+            const action = btn.getAttribute("data-user-action");
+            const username = btn.getAttribute("data-username");
+            if (!username || username === "admin") return;
+
+            const list = readJson(USERS_KEY, []);
+            const idx = list.findIndex((u) => u.username === username);
+            const target = remoteUsersCache?.find((u) => u.username === username) || list[idx];
+
+            if (action === "delete") {
+              if (username === current.username) return;
+              if (
+                !confirm(
+                  `ยืนยันลบยูสเซอร์ ${username} (${target?.fullname || ""}) ออกจากระบบหรือไม่?\nหลังลบแล้วพนักงานสามารถสมัครใหม่ได้`
+                )
+              ) {
+                return;
+              }
+              try {
+                const res = await apiPost("delete_user", { username });
+                if (res && res.ok !== false) {
+                  await syncRemoteDashboard(true);
+                  return;
+                }
+              } catch {
+                // fallback local
+              }
+              if (idx >= 0) {
+                list.splice(idx, 1);
+                writeJson(USERS_KEY, list);
+                remoteUsersCache = list;
+                addLocalAudit(current.username, `ลบยูสเซอร์เจ้าหน้าที่ ${username} [ออฟไลน์]`);
+                renderDashboard();
+              }
+              return;
+            }
+
+            const nextStatus = action === "approve" ? "approved" : "suspended";
+            try {
+              const res = await apiPost("update_user_status", { username, status: nextStatus });
+              if (res && res.ok !== false) {
+                await syncRemoteDashboard(true);
+                return;
+              }
+            } catch {
+              // fallback local
+            }
+
+            if (idx >= 0) {
+              list[idx].status = nextStatus;
+              writeJson(USERS_KEY, list);
+              remoteUsersCache = list;
+              addLocalAudit(current.username, `${action === "approve" ? "อนุมัติ" : "ระงับ"}บัญชีเจ้าหน้าที่ ${username} [ออฟไลน์]`);
+              renderDashboard();
+            }
+          });
+        });
+      }
+
+      function renderAuditLogs() {
+        if (!auditLogList) return;
+        const logs = remoteAuditCache ?? readJson(AUDIT_KEY, []);
+        if (!Array.isArray(logs) || !logs.length) {
+          auditLogList.innerHTML = `<div style="color:var(--color-text-muted);">ยังไม่มีประวัติการทำงาน</div>`;
+          return;
+        }
+        auditLogList.innerHTML = logs
+          .map(
+            (l) =>
+              `<div><strong>[${escapeHtml(l.at)}]</strong> <code>${escapeHtml(l.actor)}</code> — ${escapeHtml(l.action)}</div>`
+          )
+          .join("");
+      }
+
+      function renderDashboard() {
+        const session = getSession();
+        if (!session) {
+          renderApp();
+          return;
+        }
+        if (currentUserName) currentUserName.textContent = `${session.fullname} (${session.username})`;
+        if (currentUserRole) {
+          currentUserRole.textContent = session.role === "admin" ? "ADMIN" : "OFFICER";
+          currentUserRole.className = session.role === "admin" ? "role-badge is-admin" : "role-badge";
+        }
+        renderBookingsTable();
+        renderUsersTable();
+        renderAuditLogs();
+      }
+
+      async function renderApp() {
+        const session = getSession();
+        if (authView) authView.hidden = Boolean(session);
+        if (dashView) dashView.hidden = !session;
+        if (session) {
+          renderDashboard();
+          await syncRemoteDashboard(true);
+          startRealtimeSync();
+        } else {
+          stopRealtimeSync();
+        }
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible" && getSession()) {
+          syncRemoteDashboard(true);
+        }
+      });
+
+      window.addEventListener("focus", () => {
+        if (getSession()) {
+          syncRemoteDashboard(true);
+        }
+      });
+
+      window.addEventListener("beforeunload", stopRealtimeSync);
+
+      ensureDefaultAdmin().then(renderApp);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ป้ายประชาสัมพันธ์ QR Code – PEA REQUEST</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/qr-poster.css" />
+  <style>
+    /* ปรับระยะและขนาดกล่อง QR ให้รองรับทั้ง Canvas/SVG/IMG */
+    .qr-frame {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    #qr-render canvas,
+    #qr-render img,
+    #qr-render svg {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: contain;
+    }
+
+    .qr-fallback-box {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.75rem;
+      font-size: 10pt;
+      color: #5E5566;
+      background-color: #F7F5F8;
+      border: 1px dashed #B5861F;
+      border-radius: 6px;
+      text-align: center;
+    }
+
+    .poster-logo--fallback {
+      padding: 8px;
+      background-color: #FFFFFF;
+    }
+
+    .toolbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .toolbar-url-input {
+      min-width: 240px;
+      min-height: 40px;
+      padding: 0.4rem 0.7rem;
+      font-family: inherit;
+      font-size: 0.85rem;
+      color: #302A35;
+      background-color: #FFFFFF;
+      border: 1px solid #C5B9CE;
+      border-radius: 6px;
+    }
+
+    .btn-secondary-lite {
+      min-height: 40px;
+      padding: 0.5rem 0.9rem;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #6E168A;
+      background-color: #F3EBF6;
+      border: 1px solid #6E168A;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <!-- แถบเครื่องมือหน้าจอ (ซ่อนอัตโนมัติเมื่อสั่งพิมพ์) -->
+  <div class="poster-toolbar no-print">
+    <div class="toolbar-info">
+      <strong>ป้ายประชาสัมพันธ์ A4 แนวตั้ง</strong>
+      <span>ตั้งค่ากระดาษเป็น A4 / Margins: None / เปิด Background graphics ก่อนพิมพ์</span>
+    </div>
+    <div class="toolbar-controls">
+      <input
+        id="qr-url-input"
+        class="toolbar-url-input"
+        type="url"
+        aria-label="URL ปลายทางของ QR Code"
+        value="https://jirawatwor.github.io/PEA-REQUEST01/?branch=HYA&modal=request"
+      />
+      <button type="button" id="btn-regen-qr" class="btn-secondary-lite">สร้าง QR ใหม่</button>
+      <button type="button" class="btn-print" onclick="window.print()">พิมพ์ / บันทึกเป็น PDF</button>
+    </div>
+  </div>
+
+  <!-- แผ่นป้าย A4 -->
+  <main class="poster-sheet" role="main">
+    <header class="poster-header">
+      <img
+        id="pea-logo-img"
+        class="poster-logo"
+        src="assets/img/pea-logo.png"
+        alt="ตราสัญลักษณ์การไฟฟ้าส่วนภูมิภาค"
+      />
+      <div class="poster-brand">
+        <span class="poster-org">การไฟฟ้าส่วนภูมิภาค (PEA)</span>
+        <h1 class="poster-title">PEA REQUEST</h1>
+        <p class="poster-subtitle">ระบบรับคำร้องออนไลน์ การไฟฟ้าส่วนภูมิภาคสาขาหาดใหญ่</p>
+      </div>
+    </header>
+
+    <section class="poster-body">
+      <div class="poster-tag">บริการอิเล็กทรอนิกส์ภาครัฐ</div>
+      <h2 class="poster-headline">สแกนเพื่อยื่นรูปภาพออนไลน์ได้ทันที</h2>
+      <p class="poster-lead">
+        ไม่ต้องรอคิวหน้าเคาน์เตอร์ สามารถกรอกข้อมูลคำร้องและรับเลขอ้างอิงเพื่อติดตามสถานะได้จากโทรศัพท์มือถือ
+      </p>
+
+      <div class="qr-card">
+        <div class="qr-frame">
+          <div id="qr-render" aria-label="QR Code สำหรับเข้าสู่ระบบ PEA REQUEST"></div>
+        </div>
+        <div class="qr-caption">เปิดกล้องมือถือหรือแอป LINE แล้วสแกน</div>
+        <div id="qr-url-display" class="qr-url">https://jirawatwor.github.io/PEA-REQUEST01/?branch=HYA&amp;modal=request</div>
+      </div>
+
+      <div class="poster-services">
+        <h3 class="services-heading">ประเภทคำร้องที่รองรับ</h3>
+        <div class="services-list">
+          <div class="service-pill">01. ขอใช้ไฟฟ้าใหม่ / เพิ่มขนาดมิเตอร์</div>
+          <div class="service-pill">02. ย้ายจุดติดตั้ง / เปลี่ยนชื่อผู้ใช้ไฟ</div>
+          <div class="service-pill">03. ตรวจสอบระบบจำหน่ายและบำรุงรักษา</div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="poster-footer">
+      <div class="footer-col">
+        <strong>ขั้นตอนง่าย ๆ</strong>
+        <span>1. สแกน QR Code</span>
+        <span>2. กรอกข้อมูลผู้ยื่น</span>
+        <span>3. เก็บเลขอ้างอิง</span>
+      </div>
+      <div class="footer-col footer-col--right">
+        <strong>ติดต่อสอบถาม</strong>
+        <span>PEA Contact Center: 1129</span>
+        <span>วันจันทร์-ศุกร์ 08.30-16.30 น.</span>
+      </div>
+    </footer>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script>
+    (() => {
+      const DEFAULT_URL = "https://jirawatwor.github.io/PEA-REQUEST01/?branch=HYA&modal=request";
+      const logoImg = document.getElementById("pea-logo-img");
+      const urlInput = document.getElementById("qr-url-input");
+      const urlDisplay = document.getElementById("qr-url-display");
+      const qrRender = document.getElementById("qr-render");
+      const regenBtn = document.getElementById("btn-regen-qr");
+
+      // Fallback โลโก้กรณีไฟล์ assets/img/pea-logo.png โหลดไม่สำเร็จหรือแคชค้าง
+      if (logoImg) {
+        logoImg.addEventListener("error", () => {
+          const svgFallback =
+            "data:image/svg+xml;charset=UTF-8," +
+            encodeURIComponent(
+              `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+                <rect width="96" height="96" rx="14" fill="#6E168A"/>
+                <circle cx="48" cy="48" r="34" fill="none" stroke="#B5861F" stroke-width="4"/>
+                <text x="48" y="55" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="700" fill="#FFFFFF">PEA</text>
+              </svg>`
+            );
+          if (logoImg.src !== svgFallback) {
+            logoImg.classList.add("poster-logo--fallback");
+            logoImg.src = svgFallback;
+          }
+        });
+      }
+
+      function renderQrCode(rawUrl) {
+        const targetUrl = (rawUrl || "").trim() || DEFAULT_URL;
+        if (urlInput) urlInput.value = targetUrl;
+        if (urlDisplay) urlDisplay.textContent = targetUrl;
+        if (!qrRender) return;
+
+        qrRender.innerHTML = "";
+
+        if (typeof window.QRCode === "function") {
+          new window.QRCode(qrRender, {
+            text: targetUrl,
+            width: 280,
+            height: 280,
+            colorDark: "#3D0A4E",
+            colorLight: "#FFFFFF",
+            correctLevel: window.QRCode.CorrectLevel.M
+          });
+          return;
+        }
+
+        // สำรองกรณีไม่มีอินเทอร์เน็ต/บล็อก CDN
+        qrRender.innerHTML = `
+          <div class="qr-fallback-box">
+            <strong>ไม่สามารถโหลดตัวสร้าง QR อัตโนมัติได้</strong>
+            <span>กรุณาเชื่อมต่ออินเทอร์เน็ตเพื่อโหลดไลบรารี หรือวางไฟล์ QR ที่ถูกต้องใน assets/img/</span>
+          </div>
+        `;
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const queryUrl = params.get("url");
+      renderQrCode(queryUrl || DEFAULT_URL);
+
+      if (regenBtn && urlInput) {
+        regenBtn.addEventListener("click", () => renderQrCode(urlInput.value));
+        urlInput.addEventListener("keydown", (event) => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            renderQrCode(urlInput.value);
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

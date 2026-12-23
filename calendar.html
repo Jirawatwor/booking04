@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ปฏิทินการจองรถ – PEA VEHICLE BOOKING</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/main.css" />
+  <style>
+    .cal-page-wrap { padding-block: 1.5rem 3.5rem; }
+
+    .cal-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .cal-nav-group,
+    .cal-filters {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .cal-month-title {
+      margin: 0 0.35rem;
+      font-size: var(--text-lg);
+      font-weight: 700;
+      color: var(--pea-purple-deep);
+      min-width: 175px;
+      text-align: center;
+    }
+
+    .cal-view-switch {
+      display: inline-flex;
+      border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: #FFFFFF;
+    }
+
+    .cal-view-btn {
+      border: 0;
+      background: transparent;
+      padding: 0.45rem 0.85rem;
+      font-family: inherit;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--color-text);
+      cursor: pointer;
+    }
+
+    .cal-view-btn.is-active {
+      background: var(--pea-purple);
+      color: #FFFFFF;
+    }
+
+    .cal-filters select,
+    .cal-filters input[type="date"] {
+      min-height: 40px;
+      padding: 0.4rem 0.7rem;
+      border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-sm);
+      background: #FFFFFF;
+      color: var(--color-text);
+      font-family: inherit;
+      font-size: var(--text-sm);
+    }
+
+    .cal-card {
+      background: #FFFFFF;
+      border: 1px solid var(--color-border-strong);
+      border-top: 5px solid var(--pea-gold);
+      border-radius: var(--radius-lg);
+      padding: clamp(1rem, 2.5vw, 1.6rem);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .cal-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--color-border);
+      font-size: 0.82rem;
+    }
+
+    .cal-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-weight: 500;
+    }
+
+    .cal-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .cal-grid-wrap { overflow-x: auto; }
+
+    .cal-grid {
+      width: 100%;
+      min-width: 780px;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .cal-grid th {
+      padding: 0.6rem 0.35rem;
+      text-align: center;
+      font-size: var(--text-sm);
+      font-weight: 700;
+      color: #FFFFFF;
+      background: var(--pea-purple);
+      border: 1px solid var(--pea-purple-deep);
+    }
+
+    .cal-grid td {
+      vertical-align: top;
+      height: 118px;
+      padding: 0.38rem;
+      border: 1px solid var(--color-border);
+      background: #FFFFFF;
+    }
+
+    .cal-grid td.is-outside { background: #F8F6FA; opacity: 0.7; }
+    .cal-grid td.is-today { background: #FDF9EE; box-shadow: inset 0 0 0 2px var(--pea-gold); }
+
+    .cal-day-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.28rem;
+    }
+
+    .cal-day-num {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--pea-purple-deep);
+    }
+
+    .cal-day-count {
+      font-size: 0.72rem;
+      padding: 0.06rem 0.45rem;
+      border: 0;
+      border-radius: 999px;
+      background: #F3EBF6;
+      color: var(--pea-purple-deep);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .cal-events {
+      display: flex;
+      flex-direction: column;
+      gap: 0.24rem;
+    }
+
+    .cal-pill {
+      width: 100%;
+      text-align: left;
+      border: 1px solid rgba(36, 8, 51, 0.12);
+      border-left: 4px solid var(--pea-purple);
+      border-radius: 5px;
+      padding: 0.22rem 0.38rem;
+      background: #F9F5FC;
+      font-family: inherit;
+      font-size: 0.74rem;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+
+    .cal-pill[data-vehicle="2ขศ 8934 กทม"] { border-left-color: #6E168A; background: #F6EEF9; }
+    .cal-pill[data-vehicle="4ขน 4850 กทม"] { border-left-color: #B5861F; background: #FDF8EA; }
+    .cal-pill[data-vehicle="ผธ 4059 สงขลา"] { border-left-color: #0F766E; background: #EFFAF9; }
+    .cal-pill[data-vehicle="กท 8233 สงขลา"] { border-left-color: #1D4ED8; background: #EFF6FF; }
+
+    .cal-more-btn {
+      width: 100%;
+      text-align: left;
+      border: 1px dashed var(--pea-purple);
+      border-radius: 5px;
+      padding: 0.18rem 0.38rem;
+      background: #FFFFFF;
+      color: var(--pea-purple-deep);
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Day comparison view */
+    .day-board {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(210px, 1fr));
+      gap: 0.85rem;
+      min-width: 820px;
+    }
+
+    .day-col {
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: var(--color-bg);
+      overflow: hidden;
+    }
+
+    .day-col-head {
+      padding: 0.65rem 0.85rem;
+      font-weight: 700;
+      font-size: var(--text-sm);
+      color: #FFFFFF;
+      background: var(--pea-purple);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .day-col-body {
+      padding: 0.65rem;
+      display: grid;
+      gap: 0.55rem;
+    }
+
+    .day-item {
+      background: #FFFFFF;
+      border: 1px solid var(--color-border);
+      border-left: 4px solid var(--pea-gold);
+      border-radius: var(--radius-sm);
+      padding: 0.6rem 0.7rem;
+      font-size: var(--text-sm);
+      cursor: pointer;
+    }
+
+    .cal-status { margin-top: 0.85rem; font-size: var(--text-sm); color: var(--color-text-muted); }
+
+    .cal-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 7, 36, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 200;
+    }
+
+    .cal-modal-backdrop.is-open { display: flex; }
+
+    .cal-modal {
+      width: 100%;
+      max-width: 540px;
+      background: #FFFFFF;
+      border-radius: var(--radius-lg);
+      border-top: 5px solid var(--pea-purple);
+      padding: 1.25rem 1.4rem;
+      box-shadow: 0 20px 45px rgba(24, 7, 36, 0.28);
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+
+    .cal-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .cal-modal-title { margin: 0; font-size: var(--text-lg); font-weight: 700; color: var(--pea-purple-deep); }
+    .cal-detail-list { display: grid; gap: 0.6rem; }
+
+    .cal-detail-item {
+      padding: 0.75rem 0.9rem;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      background: var(--color-bg);
+      font-size: var(--text-sm);
+      line-height: 1.55;
+    }
+
+    .main-nav .nav-list, .main-nav .nav-list li, .main-nav .nav-item, .main-nav .nav-link {
+      list-style: none !important;
+    }
+
+    /* ========== ปรับแต่งเฉพาะบนมือถือ (ไม่กระทบ Desktop) ========== */
+    @media (max-width: 768px) {
+      html,
+      body {
+        max-width: 100%;
+        overflow-x: clip;
+      }
+
+      .cal-page-wrap {
+        padding-inline: 0.65rem;
+        padding-block: 1rem 2.5rem;
+      }
+
+      .cal-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.65rem;
+        margin-bottom: 1rem;
+      }
+
+      .cal-nav-group {
+        display: grid;
+        grid-template-columns: auto 1fr auto auto;
+        align-items: center;
+        gap: 0.4rem;
+        width: 100%;
+      }
+
+      .cal-view-switch {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+      }
+
+      .cal-view-btn {
+        min-height: 40px;
+        padding: 0.45rem 0.5rem;
+        font-size: 0.86rem;
+        text-align: center;
+      }
+
+      .cal-month-title {
+        min-width: 0;
+        margin: 0;
+        font-size: 0.98rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .cal-nav-group > button {
+        min-height: 38px;
+        padding-inline: 0.55rem;
+        font-size: 0.82rem;
+        white-space: nowrap;
+      }
+
+      .cal-filters {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.45rem;
+        width: 100%;
+      }
+
+      .cal-filters input[type="date"] {
+        grid-column: 1 / -1;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        min-height: 42px;
+        font-size: 16px;
+        box-sizing: border-box;
+        -webkit-appearance: none;
+        appearance: none;
+      }
+
+      .cal-filters select {
+        width: 100%;
+        min-width: 0;
+        min-height: 42px;
+        font-size: 15px;
+        padding: 0.35rem 0.5rem;
+        box-sizing: border-box;
+      }
+
+      .cal-filters #btn-refresh,
+      .cal-filters .btn-primary {
+        width: 100%;
+        min-height: 42px;
+        justify-content: center;
+        text-align: center;
+      }
+
+      .cal-card {
+        padding: 0.85rem 0.6rem 1.1rem;
+        border-radius: var(--radius-md);
+      }
+
+      .cal-legend {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.35rem 0.5rem;
+        padding-inline: 0.25rem;
+        font-size: 0.78rem;
+      }
+
+      .cal-grid-wrap {
+        overflow-x: hidden;
+      }
+
+      .cal-grid {
+        width: 100%;
+        min-width: 0;
+        table-layout: fixed;
+      }
+
+      .cal-grid th {
+        padding: 0.45rem 0.1rem;
+        font-size: 0.7rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .cal-grid td {
+        height: 68px;
+        padding: 0.2rem 0.15rem;
+      }
+
+      .cal-day-head {
+        flex-wrap: wrap;
+        gap: 0.1rem;
+        margin-bottom: 0.18rem;
+      }
+
+      .cal-day-num {
+        font-size: 0.78rem;
+      }
+
+      .cal-day-count {
+        font-size: 0.6rem;
+        padding: 0.04rem 0.28rem;
+      }
+
+      .cal-events {
+        gap: 0.18rem;
+      }
+
+      .cal-pill {
+        font-size: 0.6rem;
+        padding: 0.14rem 0.2rem;
+        border-left-width: 3px;
+        border-radius: 3px;
+      }
+
+      .cal-more-btn {
+        font-size: 0.58rem;
+        padding: 0.1rem 0.2rem;
+        text-align: center;
+      }
+
+      .day-board {
+        grid-template-columns: 1fr;
+        min-width: 0;
+        gap: 0.75rem;
+      }
+
+      .cal-modal {
+        padding: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="main-header" role="banner">
+    <div class="container header-inner">
+      <a class="brand-logo" href="index.html">
+        <img class="brand-icon" src="assets/img/pea-logo.png" alt="ตราสัญลักษณ์การไฟฟ้าส่วนภูมิภาค" onerror="this.style.display='none'" />
+        <span class="brand-info">
+          <span class="brand-name">PEA VEHICLE BOOKING</span>
+          <span class="brand-subtitle">ระบบจองรถออนไลน์ แผนกปฏิบัติการและบำรุงรักษา</span>
+        </span>
+      </a>
+      <nav class="main-nav" aria-label="เมนูหลัก">
+        <ul class="nav-list" style="display: contents;">
+          <li class="nav-item"><a class="nav-link" href="index.html">หน้าแรก</a></li>
+          <li class="nav-item"><a class="nav-link" href="request.html">จองรถใช้งาน</a></li>
+          <li class="nav-item"><a class="nav-link active" href="calendar.html">ปฏิทินการจอง</a></li>
+          <li class="nav-item"><a class="nav-link" href="staff.html">เจ้าหน้าที่</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container cal-page-wrap">
+    <div class="cal-toolbar">
+      <div class="cal-nav-group">
+        <div class="cal-view-switch" role="tablist" aria-label="รูปแบบปฏิทิน">
+          <button type="button" id="view-month" class="cal-view-btn is-active">รายเดือน</button>
+          <button type="button" id="view-day" class="cal-view-btn">เทียบรายวัน (4 คัน)</button>
+        </div>
+        <button type="button" id="btn-prev" class="btn-secondary">‹ ก่อนหน้า</button>
+        <h1 id="cal-title" class="cal-month-title">ธันวาคม 2569</h1>
+        <button type="button" id="btn-next" class="btn-secondary">ถัดไป ›</button>
+        <button type="button" id="btn-today" class="btn-outline">วันนี้</button>
+      </div>
+
+      <div class="cal-filters">
+        <input type="date" id="filter-date" aria-label="เลือกวันที่ดูแบบรายวัน" style="display:none;" />
+        <select id="filter-vehicle" aria-label="กรองตามรถ">
+          <option value="">ทุกคัน (4 คัน)</option>
+          <option value="2ขศ 8934 กทม">2ขศ 8934 กทม</option>
+          <option value="4ขน 4850 กทม">4ขน 4850 กทม</option>
+          <option value="ผธ 4059 สงขลา">ผธ 4059 สงขลา</option>
+          <option value="กท 8233 สงขลา">กท 8233 สงขลา</option>
+        </select>
+        <select id="filter-booker" aria-label="กรองตามผู้จอง">
+          <option value="">ผู้จองทั้งหมด</option>
+        </select>
+        <button type="button" id="btn-refresh" class="btn-outline">รีเฟรช</button>
+        <a href="request.html" class="btn-primary">+ จองรถ</a>
+      </div>
+    </div>
+
+    <section class="cal-card" aria-label="ปฏิทินแสดงรายการจองรถ">
+      <div class="cal-legend">
+        <span class="cal-legend-item"><span class="cal-dot" style="background:#6E168A;"></span>2ขศ 8934 กทม</span>
+        <span class="cal-legend-item"><span class="cal-dot" style="background:#B5861F;"></span>4ขน 4850 กทม</span>
+        <span class="cal-legend-item"><span class="cal-dot" style="background:#0F766E;"></span>ผธ 4059 สงขลา</span>
+        <span class="cal-legend-item"><span class="cal-dot" style="background:#1D4ED8;"></span>กท 8233 สงขลา</span>
+      </div>
+
+      <div id="month-view-wrap" class="cal-grid-wrap">
+        <table class="cal-grid">
+          <thead>
+            <tr>
+              <th>อาทิตย์</th><th>จันทร์</th><th>อังคาร</th><th>พุธ</th><th>พฤหัสบดี</th><th>ศุกร์</th><th>เสาร์</th>
+            </tr>
+          </thead>
+          <tbody id="cal-tbody"></tbody>
+        </table>
+      </div>
+
+      <div id="day-view-wrap" class="cal-grid-wrap" style="display:none;">
+        <div id="day-board" class="day-board"></div>
+      </div>
+
+      <div id="cal-status" class="cal-status">กำลังโหลดข้อมูลการจอง...</div>
+    </section>
+  </main>
+
+  <div id="cal-modal-backdrop" class="cal-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="cal-modal-title">
+    <div class="cal-modal">
+      <div class="cal-modal-head">
+        <h2 id="cal-modal-title" class="cal-modal-title">รายละเอียดการจองรถ</h2>
+        <button type="button" id="btn-close-modal" class="btn-secondary">ปิด</button>
+      </div>
+      <div id="cal-modal-body" class="cal-detail-list"></div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const API_URL = "https://script.google.com/macros/s/AKfycbz3UFuY2b94IF5sHXshYOokq4SCa6anuLyRPhLbiK6JeLfu4ksLOpjhhRnNFe06EPZg/exec";
+      const STORAGE_KEY = "pea_vehicle_bookings_v1";
+      const VEHICLES = ["2ขศ 8934 กทม", "4ขน 4850 กทม", "ผธ 4059 สงขลา", "กท 8233 สงขลา"];
+      const THAI_MONTHS = ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
+
+      const tbody = document.getElementById("cal-tbody");
+      const dayBoard = document.getElementById("day-board");
+      const monthWrap = document.getElementById("month-view-wrap");
+      const dayWrap = document.getElementById("day-view-wrap");
+      const titleEl = document.getElementById("cal-title");
+      const filterVehicle = document.getElementById("filter-vehicle");
+      const filterBooker = document.getElementById("filter-booker");
+      const filterDate = document.getElementById("filter-date");
+      const viewMonthBtn = document.getElementById("view-month");
+      const viewDayBtn = document.getElementById("view-day");
+      const statusEl = document.getElementById("cal-status");
+      const modalBackdrop = document.getElementById("cal-modal-backdrop");
+      const modalTitle = document.getElementById("cal-modal-title");
+      const modalBody = document.getElementById("cal-modal-body");
+
+      const now = new Date();
+      let currentYear = now.getFullYear();
+      let currentMonth = now.getMonth();
+      let currentView = "month";
+      let selectedDate = toDateStr(now);
+      let bookings = [];
+
+      function toDateStr(d) {
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      }
+
+      function normalizeDateStr(val) {
+        if (!val) return "";
+        const s = String(val).trim();
+        if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+        const d = new Date(s);
+        return Number.isNaN(d.getTime()) ? "" : toDateStr(d);
+      }
+
+      function normalizeTimeStr(val) {
+        if (!val) return "";
+        const s = String(val).trim();
+        const m = s.match(/(\d{1,2}):(\d{2})/);
+        if (m) return `${String(m[1]).padStart(2, "0")}:${m[2]}`;
+        const d = new Date(s);
+        if (!Number.isNaN(d.getTime())) {
+          return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+        }
+        return "";
+      }
+
+      function shortBooker(name) {
+        return String(name || "").replace(/^(นาย|นาง|นางสาว|สิบเอก|ว่าที่ ร\.ต\.)\s*/g, "").split(" ")[0] || "-";
+      }
+
+      function shortPlate(v) {
+        const parts = String(v || "").trim().split(/\s+/);
+        return parts[0] || v || "-";
+      }
+
+      function formatPeriod(b) {
+        if (b.startTime && b.endTime) return `${b.startTime}-${b.endTime}`;
+        return b.startTime || b.endTime || "ไม่ระบุเวลา";
+      }
+
+      function normalizeBooking(row) {
+        if (!row || typeof row !== "object") return null;
+        const bookingDate = normalizeDateStr(row.bookingDate || row.booking_date || row.date || row["วันที่จอง"] || "");
+        const bookerName = String(row.bookerName || row.booker_name || row.name || row["ชื่อผู้จอง"] || "").trim();
+        const vehicle = String(row.vehicle || row.vehiclePlate || row["รถที่เลือก"] || row["ทะเบียนรถ"] || "").trim();
+        const startTime = normalizeTimeStr(row.startTime || row.start_time || row["เวลาเริ่ม"] || "");
+        const endTime = normalizeTimeStr(row.endTime || row.end_time || row["เวลาคืน"] || "");
+        const purpose = String(row.purpose || row["วัตถุประสงค์"] || "").trim();
+        const id = String(row.id || row.bookingId || row["รหัสอ้างอิง"] || "").trim();
+        if (!bookingDate && !bookerName && !vehicle) return null;
+        return { id, bookingDate, bookerName, vehicle, startTime, endTime, purpose };
+      }
+
+      function readLocalBookings() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+          return Array.isArray(raw) ? raw.map(normalizeBooking).filter(Boolean) : [];
+        } catch { return []; }
+      }
+
+      function populateBookerFilter() {
+        const prev = filterBooker.value;
+        const names = Array.from(new Set(bookings.map((b) => b.bookerName).filter(Boolean))).sort();
+        filterBooker.innerHTML = `<option value="">ผู้จองทั้งหมด</option>` +
+          names.map((n) => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
+        if (names.includes(prev)) filterBooker.value = prev;
+      }
+
+      async function loadBookings() {
+        statusEl.textContent = "กำลังโหลดข้อมูลการจอง...";
+        const localRows = readLocalBookings();
+        let remoteRows = [];
+        try {
+          const res = await fetch(`${API_URL}?action=list_requests`, { cache: "no-store" });
+          const data = await res.json().catch(() => null);
+          const list = Array.isArray(data) ? data : (data?.data || data?.rows || []);
+          remoteRows = list.map(normalizeBooking).filter(Boolean);
+        } catch { remoteRows = []; }
+
+        const merged = new Map();
+        [...remoteRows, ...localRows].forEach((item, idx) => {
+          const key = item.id || `${item.bookingDate}|${item.vehicle}|${item.bookerName}|${item.startTime}|${idx}`;
+          if (!merged.has(key)) merged.set(key, item);
+        });
+        bookings = Array.from(merged.values());
+        populateBookerFilter();
+        render();
+        statusEl.textContent = remoteRows.length
+          ? `อัปเดตจาก Google Sheet แล้ว (${bookings.length} รายการ)`
+          : `แสดงข้อมูลจากเครื่อง (${bookings.length} รายการ)`;
+      }
+
+      function getFilteredBookings() {
+        const v = filterVehicle.value;
+        const b = filterBooker.value;
+        return bookings.filter((item) => (!v || item.vehicle === v) && (!b || item.bookerName === b));
+      }
+
+      function escapeHtml(str) {
+        return String(str).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+      }
+
+      function openModal(title, items) {
+        modalTitle.textContent = title;
+        modalBody.innerHTML = items.length
+          ? items.map((b) => `
+              <div class="cal-detail-item">
+                <div><strong>ผู้จอง:</strong> ${escapeHtml(b.bookerName || "-")}</div>
+                <div><strong>รถที่จอง:</strong> ${escapeHtml(b.vehicle || "-")}</div>
+                <div><strong>ระยะเวลา:</strong> ${escapeHtml(formatPeriod(b))} น.</div>
+                ${b.purpose ? `<div><strong>วัตถุประสงค์:</strong> ${escapeHtml(b.purpose)}</div>` : ""}
+                ${b.id ? `<div><strong>รหัสอ้างอิง:</strong> ${escapeHtml(b.id)}</div>` : ""}
+              </div>
+            `).join("")
+          : `<div class="cal-detail-item">ไม่มีรายการจองรถ</div>`;
+        modalBackdrop.classList.add("is-open");
+      }
+
+      function renderMonth(filtered) {
+        const byDate = new Map();
+        filtered.forEach((b) => {
+          if (!b.bookingDate) return;
+          if (!byDate.has(b.bookingDate)) byDate.set(b.bookingDate, []);
+          byDate.get(b.bookingDate).push(b);
+        });
+
+        titleEl.textContent = `${THAI_MONTHS[currentMonth]} ${currentYear + 543}`;
+        const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+        const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+        const prevMonthDays = new Date(currentYear, currentMonth, 0).getDate();
+        const todayStr = toDateStr(new Date());
+        const totalCells = Math.ceil((firstDay + daysInMonth) / 7) * 7;
+
+        let html = "";
+        for (let i = 0; i < totalCells; i++) {
+          if (i % 7 === 0) html += "<tr>";
+          let y = currentYear, m = currentMonth, day = 1, outside = false;
+          if (i < firstDay) {
+            m = currentMonth - 1;
+            if (m < 0) { m = 11; y -= 1; }
+            day = prevMonthDays - firstDay + i + 1;
+            outside = true;
+          } else if (i >= firstDay + daysInMonth) {
+            m = currentMonth + 1;
+            if (m > 11) { m = 0; y += 1; }
+            day = i - (firstDay + daysInMonth) + 1;
+            outside = true;
+          } else {
+            day = i - firstDay + 1;
+          }
+
+          const dateStr = `${y}-${String(m + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+          const items = (byDate.get(dateStr) || []).slice().sort((a, b) => a.startTime.localeCompare(b.startTime));
+          const cls = [outside ? "is-outside" : "", dateStr === todayStr ? "is-today" : ""].filter(Boolean).join(" ");
+
+          html += `<td class="${cls}"><div class="cal-day-head"><span class="cal-day-num">${day}</span>`;
+          if (items.length) html += `<button type="button" class="cal-day-count" data-date="${dateStr}">${items.length} คัน</button>`;
+          html += `</div><div class="cal-events">`;
+
+          items.slice(0, 2).forEach((b, idx) => {
+            html += `<button type="button" class="cal-pill" data-vehicle="${escapeHtml(b.vehicle)}" data-date="${dateStr}" data-idx="${idx}" title="${escapeHtml(`${b.vehicle} • ${b.bookerName} • ${formatPeriod(b)}`)}">${escapeHtml(`${shortPlate(b.vehicle)} ${formatPeriod(b)} • ${shortBooker(b.bookerName)}`)}</button>`;
+          });
+          if (items.length > 2) {
+            html += `<button type="button" class="cal-more-btn" data-date="${dateStr}">+อีก ${items.length - 2} รายการ</button>`;
+          }
+          html += `</div></td>`;
+          if (i % 7 === 6) html += "</tr>";
+        }
+        tbody.innerHTML = html;
+
+        tbody.querySelectorAll(".cal-day-count, .cal-more-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const d = btn.dataset.date;
+            openModal(`รายการจองวันที่ ${d}`, byDate.get(d) || []);
+          });
+        });
+
+        tbody.querySelectorAll(".cal-pill").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const d = btn.dataset.date;
+            const list = byDate.get(d) || [];
+            openModal(`รายละเอียดการจอง (${d})`, [list[Number(btn.dataset.idx)]].filter(Boolean));
+          });
+        });
+      }
+
+      function renderDay(filtered) {
+        filterDate.value = selectedDate;
+        titleEl.textContent = selectedDate;
+        const dayItems = filtered.filter((b) => b.bookingDate === selectedDate).sort((a, b) => a.startTime.localeCompare(b.startTime));
+
+        dayBoard.innerHTML = VEHICLES.map((plate) => {
+          const list = dayItems.filter((b) => b.vehicle === plate);
+          return `
+            <div class="day-col">
+              <div class="day-col-head"><span>${escapeHtml(plate)}</span><span>${list.length} คัน</span></div>
+              <div class="day-col-body">
+                ${list.length
+                  ? list.map((b) => `
+                      <div class="day-item" data-id="${escapeHtml(b.id || "")}" data-plate="${escapeHtml(plate)}" data-name="${escapeHtml(b.bookerName)}">
+                        <div><strong>${escapeHtml(formatPeriod(b))} น.</strong></div>
+                        <div>${escapeHtml(b.bookerName || "-")}</div>
+                        ${b.purpose ? `<div style="color:var(--color-text-muted);font-size:0.78rem;">${escapeHtml(b.purpose)}</div>` : ""}
+                      </div>
+                    `).join("")
+                  : `<div style="color:var(--color-text-muted);font-size:0.82rem;">ว่างตลอดวัน</div>`}
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        dayBoard.querySelectorAll(".day-item").forEach((el, i) => {
+          el.addEventListener("click", () => openModal(`รายละเอียดการจอง (${selectedDate})`, [dayItems[i]].filter(Boolean)));
+        });
+      }
+
+      function render() {
+        const filtered = getFilteredBookings();
+        const isDay = currentView === "day";
+        monthWrap.style.display = isDay ? "none" : "block";
+        dayWrap.style.display = isDay ? "block" : "none";
+        filterDate.style.display = isDay ? "inline-block" : "none";
+        viewMonthBtn.classList.toggle("is-active", !isDay);
+        viewDayBtn.classList.toggle("is-active", isDay);
+        if (isDay) renderDay(filtered);
+        else renderMonth(filtered);
+      }
+
+      viewMonthBtn.addEventListener("click", () => { currentView = "month"; render(); });
+      viewDayBtn.addEventListener("click", () => { currentView = "day"; render(); });
+
+      document.getElementById("btn-prev").addEventListener("click", () => {
+        if (currentView === "day") {
+          const d = new Date(`${selectedDate}T00:00:00`);
+          d.setDate(d.getDate() - 1);
+          selectedDate = toDateStr(d);
+        } else {
+          currentMonth -= 1;
+          if (currentMonth < 0) { currentMonth = 11; currentYear -= 1; }
+        }
+        render();
+      });
+
+      document.getElementById("btn-next").addEventListener("click", () => {
+        if (currentView === "day") {
+          const d = new Date(`${selectedDate}T00:00:00`);
+          d.setDate(d.getDate() + 1);
+          selectedDate = toDateStr(d);
+        } else {
+          currentMonth += 1;
+          if (currentMonth > 11) { currentMonth = 0; currentYear += 1; }
+        }
+        render();
+      });
+
+      document.getElementById("btn-today").addEventListener("click", () => {
+        const t = new Date();
+        currentYear = t.getFullYear();
+        currentMonth = t.getMonth();
+        selectedDate = toDateStr(t);
+        render();
+      });
+
+      filterDate.addEventListener("change", () => { if (filterDate.value) selectedDate = filterDate.value; render(); });
+      filterVehicle.addEventListener("change", render);
+      filterBooker.addEventListener("change", render);
+      document.getElementById("btn-refresh").addEventListener("click", loadBookings);
+      document.getElementById("btn-close-modal").addEventListener("click", () => modalBackdrop.classList.remove("is-open"));
+      modalBackdrop.addEventListener("click", (e) => { if (e.target === modalBackdrop) modalBackdrop.classList.remove("is-open"); });
+
+      loadBookings();
+    })();
+  </script>
+</body>
+</html>

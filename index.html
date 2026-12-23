@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PEA VEHICLE BOOKING – ระบบจองรถออนไลน์ การไฟฟ้าส่วนภูมิภาค</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/main.css" />
+  <style>
+    /* เอาจุดสีขาวเล็ก ๆ บนแถบเมนู */
+    .main-nav .nav-list,
+    .main-nav .nav-list li,
+    .main-nav .nav-item,
+    .main-nav .nav-link {
+      list-style: none !important;
+    }
+
+    .main-nav .nav-list::before,
+    .main-nav .nav-list::after,
+    .main-nav .nav-item::before,
+    .main-nav .nav-item::after,
+    .main-nav .nav-link::before,
+    .main-nav .nav-link::after {
+      content: none !important;
+      display: none !important;
+    }
+
+    .nav-toggle {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border: 1px solid var(--color-border-strong, #D8CFE0);
+      border-radius: var(--radius-sm, 8px);
+      background: var(--color-white, #FFFFFF);
+      color: var(--pea-purple-deep, #3D0A4E);
+      font-size: 1.35rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* ลดความสูง Hero ให้กระชับ เพื่อให้การ์ดโผล่ขึ้นมาเห็นตั้งแต่เปิดหน้าแรก */
+    .hero-section {
+      padding-block: clamp(1.35rem, 2.8vw, 2.2rem) !important;
+      min-height: auto !important;
+    }
+
+    .hero-container {
+      grid-template-columns: minmax(0, 1fr) !important;
+    }
+
+    .hero-content {
+      max-width: 820px;
+    }
+
+    .hero-badge {
+      margin-bottom: 0.55rem !important;
+    }
+
+    .hero-title {
+      font-size: clamp(1.65rem, 3vw, 2.35rem) !important;
+      margin-bottom: 0.5rem !important;
+      line-height: 1.22 !important;
+    }
+
+    .hero-description {
+      font-size: 0.96rem !important;
+      margin-bottom: 1rem !important;
+      line-height: 1.55 !important;
+    }
+
+    /* ขยับ Services Section ขึ้นมาใกล้ Hero และขยายความกว้างให้ 4 การ์ดอยู่แถวเดียวกันได้สบาย */
+    .services-section {
+      padding-block: clamp(1.5rem, 3vw, 2.4rem) !important;
+    }
+
+    .services-section .container {
+      max-width: min(1380px, 94vw);
+    }
+
+    .services-section .section-header {
+      margin-bottom: 1.25rem !important;
+    }
+
+    .services-section .section-title {
+      font-size: clamp(1.35rem, 2.4vw, 1.85rem) !important;
+      margin-bottom: 0.25rem !important;
+    }
+
+    .services-grid {
+      display: grid !important;
+      grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+      gap: 1rem;
+    }
+
+    /* การ์ดประเภทรถแบบมีรูปภาพด้านบน + ซูมสมูททั้งตอนชี้เมาส์และตอนจิ้ม */
+    .services-grid .service-card {
+      padding: 0;
+      overflow: hidden;
+      border-radius: var(--radius-lg, 16px);
+      transform: translateZ(0);
+      transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+                  box-shadow 0.45s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    }
+
+    .services-grid .service-card:hover,
+    .services-grid .service-card:focus-within,
+    .services-grid .service-card.is-tapped {
+      transform: translateY(-4px) !important;
+      box-shadow: 0 14px 28px rgba(61, 10, 78, 0.14);
+    }
+
+    .service-card-anchor {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .service-card-media {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      background: #F3EBF6;
+      transform: translateZ(0);
+    }
+
+    .services-grid .service-card .service-card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 18%;
+      display: block;
+      will-change: transform;
+      transform: scale(1) translateZ(0) !important;
+      transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    }
+
+    .services-grid .service-card:hover .service-card-media img,
+    .services-grid .service-card:focus-within .service-card-media img,
+    .services-grid .service-card:active .service-card-media img,
+    .services-grid .service-card.is-tapped .service-card-media img {
+      transform: scale(1.09) translateZ(0) !important;
+    }
+
+    .service-card-media .service-card-icon {
+      position: absolute;
+      top: 0.75rem;
+      left: 0.75rem;
+      margin: 0;
+      width: auto;
+      height: auto;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--pea-purple-deep, #3D0A4E);
+      font-weight: 700;
+      font-size: 0.85rem;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+      z-index: 2;
+    }
+
+    .service-card-body {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      padding: 0.95rem 1.05rem 1.1rem;
+    }
+
+    .service-card-body .service-card-title {
+      font-size: 1rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .service-card-body .service-card-desc {
+      flex: 1;
+      margin-bottom: 0.75rem;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+
+    .service-card-body .service-card-link {
+      align-self: flex-start;
+      color: var(--pea-purple, #6E168A);
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .services-grid .service-card:hover .service-card-link,
+    .services-grid .service-card:focus-within .service-card-link,
+    .services-grid .service-card.is-tapped .service-card-link {
+      text-decoration: underline;
+      transform: translateX(3px);
+    }
+
+    .contact-value {
+      overflow-wrap: anywhere;
+    }
+
+    /* Tablet / iPad: 2 cards per row */
+    @media (max-width: 1120px) {
+      .services-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      }
+    }
+
+    /* Native mobile UI ergonomics (no whole-page scale down) */
+    @media (max-width: 768px) {
+      .header-inner {
+        position: relative;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+
+      .brand-info {
+        min-width: 0;
+      }
+
+      .brand-subtitle {
+        display: block;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 58vw;
+      }
+
+      .nav-toggle {
+        display: inline-flex;
+      }
+
+      .main-nav {
+        display: none;
+        width: 100%;
+        padding-top: 0.5rem;
+        border-top: 1px solid var(--color-border, #E5DFEC);
+      }
+
+      .main-nav.is-open,
+      .nav-toggle[aria-expanded="true"] + .main-nav {
+        display: block;
+      }
+
+      .main-nav .nav-list {
+        display: grid !important;
+        grid-template-columns: 1fr;
+        gap: 0.25rem;
+      }
+
+      .main-nav .nav-link {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0.65rem 0.85rem;
+        border-radius: var(--radius-sm, 8px);
+      }
+
+      .hero-actions {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.6rem;
+      }
+
+      .hero-actions > a {
+        width: 100%;
+        min-height: 46px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+      }
+
+      .services-grid,
+      .steps-grid,
+      .contact-grid {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 0.85rem;
+      }
+
+      .service-card-body {
+        padding: 0.95rem 1rem 1.05rem;
+      }
+
+      .service-card-body .service-card-link {
+        min-height: 36px;
+        display: inline-flex;
+        align-items: center;
+      }
+
+      .staff-access-box {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1rem;
+      }
+
+      .staff-access-actions {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.55rem;
+        width: 100%;
+      }
+
+      .staff-access-actions > * {
+        width: 100%;
+        min-height: 44px;
+        justify-content: center;
+      }
+
+      .footer-grid {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 1.25rem;
+      }
+
+      .footer-links a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 38px;
+      }
+
+      .footer-bottom {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.35rem;
+      }
+
+      .pea-modal-panel {
+        width: calc(100% - 1rem);
+        max-height: 90dvh;
+        border-radius: var(--radius-md, 12px);
+      }
+
+      .pea-modal-close {
+        min-height: 40px;
+        padding-inline: 0.85rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 1. Main Header & Navigation / 2. Brand Logo & Brand Information -->
+  <header class="main-header" role="banner">
+    <div class="container header-inner">
+      <a class="brand-logo" href="#top" aria-label="PEA VEHICLE BOOKING หน้าแรก">
+        <img
+          class="brand-icon"
+          src="assets/img/pea-logo.png"
+          alt="ตราสัญลักษณ์การไฟฟ้าส่วนภูมิภาค"
+          onerror="this.style.display='none'"
+        />
+        <span class="brand-info">
+          <span class="brand-name">PEA VEHICLE BOOKING</span>
+          <span class="brand-subtitle">ระบบจองรถออนไลน์ แผนกปฏิบัติการและบำรุงรักษา</span>
+        </span>
+      </a>
+
+      <button
+        type="button"
+        class="nav-toggle"
+        aria-label="เปิดหรือปิดเมนูนำทาง"
+        aria-expanded="false"
+        aria-controls="primary-navigation"
+      >
+        <span aria-hidden="true">☰</span>
+      </button>
+
+      <nav id="primary-navigation" class="main-nav" aria-label="เมนูหลัก">
+        <ul class="nav-list" style="display: contents;">
+          <li class="nav-item"><a class="nav-link active" href="#services">ประเภทรถ</a></li>
+          <li class="nav-item"><a class="nav-link" href="#how-to">ขั้นตอนการจอง</a></li>
+          <li class="nav-item"><a class="nav-link " href="calendar.html">ปฏิทินการจอง</a></li>
+          <li class="nav-item"><a class="nav-link" href="#contact">ติดต่อหน่วยงาน</a></li>
+          <li class="nav-item"><a class="nav-link" href="staff.html">เจ้าหน้าที่</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- 3. Hero Section / 4. Hero Content & Actions -->
+    <section class="hero-section" aria-labelledby="hero-heading">
+      <div class="container hero-container">
+        <div class="hero-content">
+          <div class="hero-badge">ระบบจองยานพาหนะภายใน กฟภ.</div>
+          <h1 id="hero-heading" class="hero-title">จองรถปฏิบัติงานและบันทึกเลขไมล์ได้ครบในที่เดียว</h1>
+          <p class="hero-description">
+            บริหารคิวรถออกตรวจหน้างาน ซ่อมบำรุงระบบจำหน่าย และภารกิจแผนกปฏิบัติการ
+            ตรวจสอบเวลาซ้อนทับ โควตารายสัปดาห์ และบันทึกเลขไมล์หลังใช้งานได้สะดวก
+          </p>
+          <div class="hero-actions">
+            <a href="request.html" class="btn-gold">จองรถใช้งาน</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Services Section / 9. Vehicle Cards -->
+    <section id="services" class="services-section" aria-labelledby="services-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Fleet Catalog</span>
+          <h2 id="services-heading" class="section-title">ประเภทรถที่เปิดให้บริการจอง</h2>
+          <p class="section-subtitle">เลือกประเภทรถให้เหมาะกับภารกิจภาคสนามเพื่อส่งคำขอจองให้หัวหน้างานตรวจสอบ</p>
+        </div>
+
+        <div class="services-grid">
+          <article class="service-card">
+            <a
+              href="request.html?vehicle=2%E0%B8%82%E0%B8%A8%208934%20%E0%B8%81%E0%B8%97%E0%B8%A1&amp;subject=%E0%B8%A3%E0%B8%96%E0%B8%81%E0%B8%A3%E0%B8%B0%E0%B8%9A%E0%B8%B0%E0%B8%9B%E0%B8%8F%E0%B8%B4%E0%B8%9A%E0%B8%B1%E0%B8%95%E0%B8%B4%E0%B8%81%E0%B8%B2%E0%B8%A3%20%2F%20%E0%B8%95%E0%B8%A3%E0%B8%A7%E0%B8%88%E0%B8%A3%E0%B8%B0%E0%B8%9A%E0%B8%9A%E0%B8%88%E0%B8%B3%E0%B8%AB%E0%B8%99%E0%B9%88%E0%B8%B2%E0%B8%A2"
+              data-vehicle="2ขศ 8934 กทม"
+              class="service-card-anchor"
+            >
+              <div class="service-card-media">
+                <img
+                  src="assets/img/service-01.jpg"
+                  alt="รถกระบะปฏิบัติการ / ตรวจระบบจำหน่าย"
+                  onerror="this.style.display='none'"
+                />
+                <div class="service-card-icon" aria-hidden="true">01</div>
+              </div>
+              <div class="service-card-body">
+                <h3 class="service-card-title">รถกระบะปฏิบัติการ / ตรวจระบบจำหน่าย</h3>
+                <p class="service-card-desc">สำหรับออกตรวจแนวสายไฟ ตรวจสอบมิเตอร์ และรับส่งอุปกรณ์ขนาดเล็กหน้างาน</p>
+                <span class="service-card-link">จองรถประเภทนี้ ›</span>
+              </div>
+            </a>
+          </article>
+
+          <article class="service-card">
+            <a
+              href="request.html?vehicle=4%E0%B8%82%E0%B8%99%204850%20%E0%B8%81%E0%B8%97%E0%B8%A1&amp;subject=%E0%B8%A3%E0%B8%96%E0%B8%9A%E0%B8%A3%E0%B8%A3%E0%B8%97%E0%B8%B8%E0%B8%81%E0%B8%AD%E0%B8%B8%E0%B8%9B%E0%B8%81%E0%B8%A3%E0%B8%93%E0%B9%8C%20%2F%20%E0%B8%87%E0%B8%B2%E0%B8%99%E0%B8%8B%E0%B9%88%E0%B8%AD%E0%B8%A1%E0%B8%9A%E0%B8%B3%E0%B8%A3%E0%B8%B8%E0%B8%87"
+              data-vehicle="4ขน 4850 กทม"
+              class="service-card-anchor"
+            >
+              <div class="service-card-media">
+                <img
+                  src="assets/img/service-02.jpg"
+                  alt="รถบรรทุกอุปกรณ์ / งานซ่อมบำรุง"
+                  onerror="this.style.display='none'"
+                />
+                <div class="service-card-icon" aria-hidden="true">02</div>
+              </div>
+              <div class="service-card-body">
+                <h3 class="service-card-title">รถบรรทุกอุปกรณ์ / งานซ่อมบำรุง</h3>
+                <p class="service-card-desc">รองรับการขนย้ายหม้อแปลง อุปกรณ์สวิตช์เกียร์ และงานแก้กระแสไฟฟ้าขัดข้อง</p>
+                <span class="service-card-link">จองรถประเภทนี้ ›</span>
+              </div>
+            </a>
+          </article>
+
+          <article class="service-card">
+            <a
+              href="request.html?vehicle=%E0%B8%9C%E0%B8%98%204059%20%E0%B8%AA%E0%B8%87%E0%B8%82%E0%B8%A5%E0%B8%B2&amp;subject=%E0%B8%A3%E0%B8%96%E0%B8%AA%E0%B8%B1%E0%B8%A1%E0%B8%A1%E0%B8%99%E0%B8%B2%20%2F%20%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%AA%E0%B8%B2%E0%B8%99%E0%B8%87%E0%B8%B2%E0%B8%99%E0%B8%9E%E0%B8%B7%E0%B9%89%E0%B8%99%E0%B8%97%E0%B8%B5%E0%B9%88"
+              data-vehicle="ผธ 4059 สงขลา"
+              class="service-card-anchor"
+            >
+              <div class="service-card-media">
+                <img
+                  src="assets/img/service-03.jpg"
+                  alt="รถโดยสาร / ประสานงานพื้นที่"
+                  onerror="this.style.display='none'"
+                />
+                <div class="service-card-icon" aria-hidden="true">03</div>
+              </div>
+              <div class="service-card-body">
+                <h3 class="service-card-title">รถโดยสาร / ประสานงานพื้นที่</h3>
+                <p class="service-card-desc">สำหรับเดินทางเป็นชุดปฏิบัติการ ประชุมหน้างาน และประสานงานระหว่างสาขา</p>
+                <span class="service-card-link">จองรถประเภทนี้ ›</span>
+              </div>
+            </a>
+          </article>
+
+          <article class="service-card">
+            <a
+              href="request.html?vehicle=%E0%B8%81%E0%B8%97%208233%20%E0%B8%AA%E0%B8%87%E0%B8%82%E0%B8%A5%E0%B8%B2&amp;subject=%E0%B8%A3%E0%B8%96%E0%B9%80%E0%B8%89%E0%B8%9E%E0%B8%B2%E0%B8%B0%E0%B8%81%E0%B8%B4%E0%B8%88%20%2F%20%E0%B8%87%E0%B8%B2%E0%B8%99%E0%B8%AA%E0%B8%99%E0%B8%B1%E0%B8%9A%E0%B8%AA%E0%B8%99%E0%B8%B8%E0%B8%99"
+              data-vehicle="กท 8233 สงขลา"
+              class="service-card-anchor"
+            >
+              <div class="service-card-media">
+                <img
+                  src="assets/img/service-04.jpg"
+                  alt="รถเฉพาะกิจ / งานสนับสนุน"
+                  onerror="this.style.display='none'"
+                />
+                <div class="service-card-icon" aria-hidden="true">04</div>
+              </div>
+              <div class="service-card-body">
+                <h3 class="service-card-title">รถเฉพาะกิจ / งานสนับสนุน</h3>
+                <p class="service-card-desc">สำหรับภารกิจเฉพาะด้าน การตรวจสอบพิเศษ และสนับสนุนงานภาคสนาม</p>
+                <span class="service-card-link">จองรถประเภทนี้ ›</span>
+              </div>
+            </a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. How To Section / 11. Steps Grid -->
+    <section id="how-to" class="how-to-section" aria-labelledby="howto-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Workflow</span>
+          <h2 id="howto-heading" class="section-title">ขั้นตอนการจองรถและการกรอกเลขไมล์</h2>
+          <p class="section-subtitle">ดำเนินการได้ 4 ขั้นตอน พร้อมตรวจสอบคิวและบันทึกเลขไมล์ย้อนกลับได้</p>
+        </div>
+
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-number">1</div>
+            <h3 class="step-title">เลือกประเภทรถและช่วงเวลา</h3>
+            <p class="step-desc">ตรวจสอบวัน–เวลาไป–กลับ และโควตาการจองของแผนกปฏิบัติการ</p>
+          </div>
+          <div class="step-card">
+            <div class="step-number">2</div>
+            <h3 class="step-title">กรอกข้อมูลภารกิจ</h3>
+            <p class="step-desc">ระบุชื่อผู้ขอใช้ พนักงานขับรถ จุดหมายปลายทาง และจำนวนผู้โดยสาร</p>
+          </div>
+          <div class="step-card">
+            <div class="step-number">3</div>
+            <h3 class="step-title">รับรหัสจองและรออนุมัติ</h3>
+            <p class="step-desc">ระบบออกรหัสอ้างอิงทันทีเพื่อใช้ติดตามสถานะหรือรับกุญแจรถ</p>
+          </div>
+          <div class="step-card">
+            <div class="step-number">4</div>
+            <h3 class="step-title">กรอกเลขไมล์หลังใช้งาน</h3>
+            <p class="step-desc">บันทึกเลขไมล์เริ่มต้น–สิ้นสุด และสถานะรถเมื่อเสร็จสิ้นภารกิจ</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12. Contact Section -->
+    <section id="contact" class="contact-section" aria-labelledby="contact-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Support Channels</span>
+          <h2 id="contact-heading" class="section-title">ช่องทางติดต่อและประสานงาน</h2>
+          <p class="section-subtitle">สอบถามคิวรถเร่งด่วนหรือแจ้งปัญหายานพาหนะผ่านหน่วยงานที่เกี่ยวข้อง</p>
+        </div>
+
+        <div class="contact-grid">
+          <div class="contact-card">
+            <h3 class="contact-label">ศูนย์บริการข้อมูลผู้ใช้ไฟฟ้า</h3>
+            <p class="contact-value">1129 PEA Contact Center</p>
+            <p class="contact-note">สายด่วนกลางตลอด 24 ชั่วโมง</p>
+          </div>
+          <div class="contact-card">
+            <h3 class="contact-label">หน่วยงานดูแลยานพาหนะ</h3>
+            <p class="contact-value">แผนกปฏิบัติการและบำรุงรักษา กฟส.หาดใหญ่</p>
+            <p class="contact-note">วันจันทร์-ศุกร์ เวลา 08.30-16.30 น.</p>
+          </div>
+          <div class="contact-card">
+            <h3 class="contact-label">จดหมายอิเล็กทรอนิกส์กลาง</h3>
+            <p class="contact-value">fleet@pea-vehicle.local</p>
+            <p class="contact-note">สำหรับส่งเอกสารประกอบการใช้รถเพิ่มเติม</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 13. Staff Access Section -->
+    <section id="staff-access" class="staff-access-section" aria-labelledby="staff-heading">
+      <div class="container">
+        <div class="staff-access-box">
+          <div>
+            <h2 id="staff-heading" class="staff-access-title">สำหรับเจ้าหน้าที่ปฏิบัติงาน</h2>
+            <p class="staff-access-desc">เข้าถึงระบบอนุมัติคิวรถ ตรวจสอบเลขไมล์ และจัดการบัญชีเจ้าหน้าที่</p>
+          </div>
+          <div class="staff-access-actions">
+            <a href="staff.html" class="btn-primary">เข้าสู่ระบบเจ้าหน้าที่</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 14. Footer -->
+  <footer class="main-footer" role="contentinfo">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h3 class="footer-heading">PEA VEHICLE BOOKING</h3>
+          <p style="margin: 0; font-size: var(--text-sm); color: rgba(255,255,255,0.82);">
+            ระบบจองรถออนไลน์ แผนกปฏิบัติการและบำรุงรักษา ออกแบบเพื่อความชัดเจน ความปลอดภัย และการตรวจสอบย้อนกลับได้
+          </p>
+        </div>
+        <div>
+          <h3 class="footer-heading">เมนูด่วน</h3>
+          <ul class="footer-links">
+            <li><a href="#services">ประเภทรถ</a></li>
+            <li><a href="track.html">กรอกเลขไมล์</a></li>
+            <li><a href="#how-to">ขั้นตอนการจอง</a></li>
+            <li><a href="#contact">ติดต่อหน่วยงาน</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="footer-heading">นโยบายและมาตรฐาน</h3>
+          <ul class="footer-links">
+            <li><a href="#staff-access">สิทธิ์การเข้าถึงเจ้าหน้าที่</a></li>
+            <li><a href="#top">กลับสู่ด้านบน</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>การไฟฟ้าส่วนภูมิภาคสาขาหาดใหญ่ (Provincial Electricity Authority)</span>
+        <span id="footer-year">2569</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal สำหรับเจ้าหน้าที่ -->
+  <div id="pea-modal" class="pea-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="pea-modal-backdrop" data-close-modal></div>
+    <div class="pea-modal-panel">
+      <div class="pea-modal-header">
+        <h2 id="modal-title" class="pea-modal-title">จองรถใช้งาน</h2>
+        <button type="button" class="pea-modal-close" data-close-modal aria-label="ปิดหน้าต่าง">ปิด</button>
+      </div>
+      <div id="modal-body" class="pea-modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const navToggle = document.querySelector(".nav-toggle");
+      const primaryNav = document.getElementById("primary-navigation");
+      if (navToggle && primaryNav) {
+        navToggle.addEventListener("click", () => {
+          const nextOpen = !primaryNav.classList.contains("is-open");
+          primaryNav.classList.toggle("is-open", nextOpen);
+          navToggle.setAttribute("aria-expanded", String(nextOpen));
+        });
+        primaryNav.querySelectorAll("a").forEach((link) => {
+          link.addEventListener("click", () => {
+            primaryNav.classList.remove("is-open");
+            navToggle.setAttribute("aria-expanded", "false");
+          });
+        });
+      }
+
+      const cards = document.querySelectorAll(".services-grid .service-card");
+      cards.forEach((card) => {
+        card.addEventListener("pointerdown", () => {
+          cards.forEach((c) => {
+            if (c !== card) c.classList.remove("is-tapped");
+          });
+          card.classList.add("is-tapped");
+        });
+      });
+      document.addEventListener("pointerdown", (e) => {
+        if (!e.target.closest(".services-grid .service-card")) {
+          cards.forEach((c) => c.classList.remove("is-tapped"));
+        }
+      });
+
+      // เก็บทะเบียนรถที่เลือกไว้เป็น fallback เผื่อ request.html หรือ main.js อ่านจาก storage
+      document.querySelectorAll(".services-grid .service-card-anchor").forEach((anchor) => {
+        anchor.addEventListener("click", () => {
+          const vehicle = anchor.dataset.vehicle || "";
+          if (!vehicle) return;
+          try {
+            sessionStorage.setItem("pea_selected_vehicle", vehicle);
+          } catch {
+            // ignore storage errors
+          }
+        });
+      });
+    })();
+  </script>
+  <script src="assets/js/main.js" defer></script>
+</body>
+</html>

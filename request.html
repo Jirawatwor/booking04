@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>จองรถใช้งาน – PEA VEHICLE BOOKING</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/main.css" />
+  <style>
+    .req-page-wrap {
+      padding-block: 1.5rem 3.5rem;
+    }
+
+    .req-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .req-toolbar-actions {
+      display: flex;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .req-sheet {
+      max-width: 860px;
+      margin-inline: auto;
+      background-color: var(--color-white);
+      border: 1px solid var(--color-border-strong);
+      border-top: 5px solid var(--pea-gold);
+      border-radius: var(--radius-lg);
+      padding: clamp(1.25rem, 3vw, 2.5rem);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .req-doc-head {
+      text-align: center;
+      padding-bottom: 1.25rem;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .req-doc-logo {
+      width: 64px;
+      height: 64px;
+      object-fit: contain;
+      margin: 0 auto 0.65rem;
+      display: block;
+    }
+
+    .req-doc-org {
+      margin: 0;
+      font-size: var(--text-lg);
+      font-weight: 700;
+      color: var(--pea-purple-deep);
+    }
+
+    .req-doc-title {
+      margin: 0.25rem 0 0;
+      font-size: var(--text-xl);
+      font-weight: 700;
+      color: var(--pea-purple);
+    }
+
+    .req-meta-right {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.85rem;
+      max-width: 420px;
+      margin-left: auto;
+      margin-bottom: 1.25rem;
+    }
+
+    .req-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.85rem 1rem;
+    }
+
+    .req-static-line {
+      padding: 0.65rem 0.85rem;
+      font-size: var(--text-sm);
+      color: var(--color-text);
+      background-color: var(--color-bg);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+    }
+
+    .req-section-box {
+      padding: 1rem;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background-color: var(--color-bg);
+      display: grid;
+      gap: 0.85rem;
+    }
+
+    .req-section-title {
+      margin: 0;
+      font-size: var(--text-sm);
+      font-weight: 700;
+      color: var(--pea-purple-deep);
+    }
+
+    .req-vehicle-rule {
+      font-size: 0.82rem;
+      color: var(--color-text-muted);
+      margin-top: 0.2rem;
+    }
+
+    .req-vehicle-rule.is-restricted {
+      color: #92400E;
+      font-weight: 600;
+    }
+
+    .combo-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    .combo-wrap .combo-input {
+      width: 100%;
+      padding-right: 2.2rem;
+    }
+
+    .combo-arrow {
+      position: absolute;
+      right: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      color: var(--color-text-muted);
+      font-size: 0.8rem;
+    }
+
+    .combo-list {
+      position: absolute;
+      top: calc(100% + 2px);
+      left: 0;
+      right: 0;
+      max-height: 240px;
+      overflow-y: auto;
+      margin: 0;
+      padding: 0.25rem 0;
+      list-style: none;
+      background: #FFFFFF;
+      border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-sm);
+      box-shadow: 0 10px 24px rgba(36, 8, 51, 0.14);
+      z-index: 50;
+      display: none;
+    }
+
+    .combo-list.is-open {
+      display: block;
+    }
+
+    .combo-item {
+      padding: 0.5rem 0.85rem;
+      font-size: var(--text-sm);
+      color: var(--color-text);
+      cursor: pointer;
+    }
+
+    .combo-item:hover,
+    .combo-item.is-active {
+      background: var(--pea-purple);
+      color: #FFFFFF;
+    }
+
+    .combo-empty {
+      padding: 0.55rem 0.85rem;
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+    }
+
+    .req-consent {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      padding: 0.9rem 1rem;
+      font-size: var(--text-sm);
+      color: var(--color-text);
+      background-color: var(--pea-gold-soft);
+      border: 1px solid rgba(181, 134, 31, 0.4);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+
+    .req-consent input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 0.15rem;
+      accent-color: var(--pea-purple);
+      flex-shrink: 0;
+    }
+
+    .req-form-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 0.65rem;
+    }
+
+    .req-officer-note {
+      margin-top: 1.25rem;
+      padding-top: 1rem;
+      border-top: 2px solid var(--pea-purple);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1rem;
+      font-size: var(--text-sm);
+      color: var(--color-text);
+    }
+
+    .req-form-code {
+      font-weight: 700;
+      color: var(--pea-purple-deep);
+    }
+
+    .req-track-code-badge {
+      display: inline-block;
+      padding: 0.2rem 0.65rem;
+      border-radius: 6px;
+      background: #F3EBF6;
+      color: var(--pea-purple-deep);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      font-size: 1.05em;
+      overflow-wrap: anywhere;
+    }
+
+    .req-result-actions {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      vertical-align: middle;
+      margin-top: 0.45rem;
+    }
+
+    .main-nav .nav-list,
+    .main-nav .nav-list li,
+    .main-nav .nav-item,
+    .main-nav .nav-link {
+      list-style: none !important;
+    }
+
+    /* ========== ปรับแต่งเฉพาะบนมือถือ (ไม่กระทบ Desktop) ========== */
+    @media (max-width: 768px) {
+      html,
+      body {
+        max-width: 100%;
+        overflow-x: clip;
+      }
+
+      .main-header {
+        position: relative;
+        z-index: 100;
+      }
+
+      .main-header .header-inner {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+      }
+
+      .nav-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 42px;
+        height: 42px;
+        flex-shrink: 0;
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.12);
+        color: #FFFFFF;
+        font-size: 1.25rem;
+        line-height: 1;
+        cursor: pointer;
+        position: relative;
+        z-index: 120;
+        pointer-events: auto;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      #primary-navigation.main-nav {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: var(--pea-purple-deep, #4A0D5E);
+        border-top: 1px solid rgba(255, 255, 255, 0.16);
+        box-shadow: 0 12px 24px rgba(24, 7, 36, 0.28);
+        padding: 0.5rem 0.75rem 0.85rem;
+        z-index: 110;
+      }
+
+      #primary-navigation.main-nav.is-open,
+      #primary-navigation.main-nav.open {
+        display: block !important;
+      }
+
+      #primary-navigation.main-nav .nav-list {
+        display: flex !important;
+        flex-direction: column;
+        gap: 0.25rem;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+      }
+
+      #primary-navigation.main-nav .nav-item {
+        width: 100%;
+      }
+
+      #primary-navigation.main-nav .nav-link {
+        display: block;
+        width: 100%;
+        padding: 0.7rem 0.85rem;
+        border-radius: 8px;
+        color: #FFFFFF;
+        text-decoration: none;
+        font-size: 0.95rem;
+        box-sizing: border-box;
+      }
+
+      #primary-navigation.main-nav .nav-link.active,
+      #primary-navigation.main-nav .nav-link:hover {
+        background: rgba(255, 255, 255, 0.16);
+      }
+
+      .container,
+      .req-page-wrap,
+      .req-sheet,
+      .pea-form,
+      .req-meta-right,
+      .req-section-box,
+      .req-grid-2,
+      .pea-field,
+      .combo-wrap {
+        max-width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+      }
+
+      .req-page-wrap {
+        padding-inline: 0.75rem;
+        padding-block: 1rem 2.5rem;
+      }
+
+      .req-sheet {
+        padding: 1.1rem 0.9rem 1.4rem;
+        border-radius: var(--radius-md);
+        overflow-x: clip;
+      }
+
+      .req-section-box {
+        padding: 0.85rem;
+      }
+
+      .req-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .req-toolbar > a,
+      .req-toolbar-actions {
+        width: 100%;
+      }
+
+      .req-toolbar-actions > * {
+        flex: 1 1 140px;
+        text-align: center;
+        justify-content: center;
+      }
+
+      .req-meta-right,
+      .req-grid-2 {
+        grid-template-columns: 1fr;
+      }
+
+      .req-meta-right {
+        max-width: 100%;
+        margin-left: 0;
+      }
+
+      .req-form-actions {
+        display: grid;
+        grid-template-columns: 1fr;
+      }
+
+      .req-form-actions button {
+        width: 100%;
+        min-height: 46px;
+      }
+
+      .pea-field input,
+      .pea-field select,
+      .pea-field textarea,
+      input[type="date"],
+      input[type="time"] {
+        display: block;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box;
+        font-size: 16px;
+        min-height: 44px;
+      }
+
+      input[type="date"],
+      input[type="time"] {
+        padding-inline: 0.65rem;
+        -webkit-appearance: none;
+        appearance: none;
+        background-color: #FFFFFF;
+      }
+
+      .req-officer-note,
+      .footer-bottom {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.35rem;
+      }
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+
+      .main-header,
+      .req-toolbar,
+      .req-form-actions,
+      .req-result-actions,
+      .combo-list,
+      .combo-arrow,
+      .req-vehicle-rule,
+      .main-footer {
+        display: none !important;
+      }
+
+      html,
+      body {
+        background-color: #FFFFFF !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        font-size: 10.5pt !important;
+      }
+
+      .req-sheet {
+        max-width: 100% !important;
+        border: 0 !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+      }
+
+      .pea-field input,
+      .pea-field select,
+      .pea-field textarea {
+        border: 0 !important;
+        border-bottom: 1px dotted #5E5566 !important;
+        border-radius: 0 !important;
+        padding: 2px 4px !important;
+        background: transparent !important;
+        box-shadow: none !important;
+      }
+
+      .pea-result:empty {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="main-header" role="banner">
+    <div class="container header-inner">
+      <a class="brand-logo" href="index.html">
+        <img
+          class="brand-icon"
+          src="assets/img/pea-logo.png"
+          alt="ตราสัญลักษณ์การไฟฟ้าส่วนภูมิภาค"
+          onerror="this.style.display='none'"
+        />
+        <span class="brand-info">
+          <span class="brand-name">PEA VEHICLE BOOKING</span>
+          <span class="brand-subtitle">ระบบจองรถออนไลน์ แผนกปฏิบัติการและบำรุงรักษา</span>
+        </span>
+      </a>
+      <button
+        type="button"
+        class="nav-toggle"
+        aria-label="เปิดหรือปิดเมนูนำทาง"
+        aria-expanded="false"
+        aria-controls="primary-navigation"
+      >
+        <span aria-hidden="true">☰</span>
+      </button>
+      <nav id="primary-navigation" class="main-nav" aria-label="เมนูหลัก">
+        <ul class="nav-list" style="display: contents;">
+          <li class="nav-item"><a class="nav-link" href="index.html">หน้าแรก</a></li>
+          <li class="nav-item"><a class="nav-link active" href="request.html">จองรถใช้งาน</a></li>
+          <li class="nav-item"><a class="nav-link" href="calendar.html">ปฏิทินการจอง</a></li>
+          <li class="nav-item"><a class="nav-link" href="staff.html">เจ้าหน้าที่</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container req-page-wrap">
+    <div class="req-toolbar">
+      <a href="index.html" class="btn-secondary">กลับหน้าแรก</a>
+      <div class="req-toolbar-actions">
+        <a href="calendar.html" class="btn-secondary">ดูปฏิทินการจอง</a>
+        <button type="button" class="btn-outline" onclick="window.print()">พิมพ์ใบจองรถ</button>
+      </div>
+    </div>
+
+    <div class="req-sheet">
+      <div class="req-doc-head">
+        <img
+          id="doc-logo"
+          class="req-doc-logo"
+          src="assets/img/pea-logo.png"
+          alt="ตราสัญลักษณ์การไฟฟ้าส่วนภูมิภาค"
+          onerror="this.outerHTML='<svg id=&quot;doc-logo&quot; class=&quot;req-doc-logo&quot; viewBox=&quot;0 0 64 64&quot; aria-hidden=&quot;true&quot;><circle cx=&quot;32&quot; cy=&quot;32&quot; r=&quot;30&quot; fill=&quot;#6E168A&quot; stroke=&quot;#B5861F&quot; stroke-width=&quot;3&quot;/><text x=&quot;32&quot; y=&quot;39&quot; text-anchor=&quot;middle&quot; fill=&quot;#FFFFFF&quot; font-size=&quot;18&quot; font-weight=&quot;700&quot;>PEA</text></svg>'"
+        />
+        <p class="req-doc-org">การไฟฟ้าส่วนภูมิภาคสาขาหาดใหญ่</p>
+        <h1 class="req-doc-title">ขอจองรถปฏิบัติงาน</h1>
+      </div>
+
+      <form id="booking-form" class="pea-form">
+        <div class="req-meta-right">
+          <label class="pea-field">
+            <span>หน่วยงาน</span>
+            <input type="text" name="department" value="ผปบ.กฟส.หาดใหญ่" required />
+          </label>
+          <label class="pea-field">
+            <span>วันที่จอง (ไม่เกิน 2 วัน)</span>
+            <input type="date" name="bookingDate" id="field-booking-date" required />
+          </label>
+        </div>
+
+        <div class="req-static-line">
+          <strong>หมายเหตุ:</strong> สามารถเบิกกุญแจรถได้ที่ <strong>พี่นา</strong> และกรุณาบันทึกเลขไมล์ตอนรับ–ตอนคืนในหน้า <strong>กรอกเลขไมล์</strong> ทุกครั้ง
+        </div>
+
+        <section class="req-section-box" aria-label="รายละเอียดการจองรถ">
+          <h2 class="req-section-title">ข้อมูลการจองรถ (ตามตารางจองรถ ผปบ.กฟส.หาดใหญ่)</h2>
+
+          <div class="req-grid-2">
+            <label class="pea-field">
+              <span>ชื่อผู้จอง</span>
+              <div class="combo-wrap" id="booker-combo">
+                <input
+                  type="text"
+                  name="bookerName"
+                  id="field-booker-name"
+                  class="combo-input"
+                  autocomplete="off"
+                  required
+                  placeholder="-- พิมพ์ค้นหาหรือคลิกเลือกชื่อ --"
+                />
+                <span class="combo-arrow" aria-hidden="true">▾</span>
+                <ul class="combo-list" id="booker-combo-list" role="listbox"></ul>
+              </div>
+            </label>
+
+            <label class="pea-field">
+              <span>รถที่เลือก (เบิกกุญแจที่ พี่นา)</span>
+              <select name="vehicle" id="field-vehicle" required>
+                <option value="">-- เลือกรถที่ต้องการใช้งาน --</option>
+                <option value="2ขศ 8934 กทม">2ขศ 8934 กทม</option>
+                <option value="4ขน 4850 กทม">4ขน 4850 กทม</option>
+                <option value="ผธ 4059 สงขลา">ผธ 4059 สงขลา</option>
+                <option value="กท 8233 สงขลา">กท 8233 สงขลา</option>
+              </select>
+              <span id="vehicle-rule-note" class="req-vehicle-rule">
+                2ขศ 8934 กทม / 4ขน 4850 กทม: ทุกคนได้ 2 วัน/สัปดาห์ • ผธ 4059 สงขลา: ญาโนทัย, ธีรพล (4 วัน/สัปดาห์) • กท 8233 สงขลา: ดุลกีฟฟี, นัฐพงษ์ (4 วัน/สัปดาห์)
+              </span>
+            </label>
+          </div>
+
+          <label class="pea-field">
+            <span>วัตถุประสงค์</span>
+            <textarea
+              name="purpose"
+              id="field-purpose"
+              rows="3"
+              required
+              placeholder="เช่น สำรวจต้นไม้แรงสูง, งานดับไฟคลองเตย, ประกาศดับไฟ, เบิกของ สฟฟ.หญ.4"
+            ></textarea>
+          </label>
+
+          <div class="req-grid-2">
+            <label class="pea-field">
+              <span>เวลาเริ่ม</span>
+              <input type="time" name="startTime" id="field-start-time" value="09:00" required />
+            </label>
+            <label class="pea-field">
+              <span>เวลาคืน</span>
+              <input type="time" name="endTime" id="field-end-time" value="16:00" required />
+            </label>
+          </div>
+        </section>
+
+        <label class="req-consent">
+          <input type="checkbox" name="acceptTerms" required />
+          <span>
+            ข้าพเจ้าขอรับรองว่าจะใช้ยานพาหนะเพื่อปฏิบัติงานของ กฟภ. เท่านั้น และจะนำรถมาคืนพร้อมบันทึกเลขไมล์ตอนรับ–ตอนคืนตามเวลาที่กำหนด
+          </span>
+        </label>
+
+        <div class="req-form-actions">
+          <button type="reset" class="btn-secondary">ล้างข้อมูล</button>
+          <button type="submit" id="btn-submit-booking" class="btn-primary">ยืนยันการจองรถ</button>
+        </div>
+
+        <div id="booking-result" class="pea-result" aria-live="polite"></div>
+
+        <div class="req-officer-note">
+          <div>
+            <strong>แผนกปฏิบัติการและบำรุงรักษา</strong><br />
+            การไฟฟ้าส่วนภูมิภาคสาขาหาดใหญ่
+          </div>
+          <div class="req-form-code">PEA VEHICLE BOOKING</div>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <footer id="contact" class="main-footer" role="contentinfo">
+    <div class="container">
+      <div class="footer-bottom">
+        <span>การไฟฟ้าส่วนภูมิภาคสาขาหาดใหญ่</span>
+        <span>ระบบจองรถออนไลน์ (ผปบ.กฟส.หาดใหญ่)</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      // จัดการเมนู 3 ขีดบนมือถือโดยตรง
+      const navToggleBtn = document.querySelector(".nav-toggle");
+      const primaryNav = document.getElementById("primary-navigation");
+
+      function closeMobileNav() {
+        if (!primaryNav || !navToggleBtn) return;
+        primaryNav.classList.remove("is-open", "open");
+        navToggleBtn.setAttribute("aria-expanded", "false");
+      }
+
+      if (navToggleBtn && primaryNav) {
+        navToggleBtn.addEventListener(
+          "click",
+          (e) => {
+            if (window.innerWidth > 768) return;
+            e.preventDefault();
+            e.stopPropagation();
+            e.stopImmediatePropagation();
+            const willOpen = !primaryNav.classList.contains("is-open");
+            primaryNav.classList.toggle("is-open", willOpen);
+            primaryNav.classList.toggle("open", willOpen);
+            navToggleBtn.setAttribute("aria-expanded", String(willOpen));
+          },
+          true
+        );
+
+        primaryNav.querySelectorAll("a").forEach((link) => {
+          link.addEventListener("click", closeMobileNav);
+        });
+
+        document.addEventListener("click", (e) => {
+          if (!primaryNav.contains(e.target) && !navToggleBtn.contains(e.target)) {
+            closeMobileNav();
+          }
+        });
+
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") closeMobileNav();
+        });
+      }
+    })();
+  </script>
+  <script>
+    (() => {
+      const API_URL = "https://script.google.com/macros/s/AKfycbz3UFuY2b94IF5sHXshYOokq4SCa6anuLyRPhLbiK6JeLfu4ksLOpjhhRnNFe06EPZg/exec";
+      const STORAGE_KEY = "pea_vehicle_bookings_v2";
+
+      const ALL_BOOKER_NAMES = [
+        "นายเชาวลิต พัชรเลขกุล",
+        "นายชัยวัฒน์ สีนุ้ย",
+        "นายอิทธิชัย โสดาหวัง",
+        "สิบเอกชายแดน สุวรรณมณี",
+        "นายศาสนพงศ์ คงมา",
+        "นายปฐมพงศ์ หนูเนียม",
+        "นายธนพงษ์ โสมสง",
+        "นายธีรพล สุขศรี",
+        "นายคมฤทธิ์ แก้วจันทร์ฤทธิ์",
+        "นายพงษ์พัฒน์ ทองด้วง",
+        "นายภูมิรพี ควรสมาน",
+        "นายชลันธร นาคบุตร",
+        "นายสิรภพ ชูรัตน์",
+        "ว่าที่ ร.ต.ทนงศักดิ์ ชิววิวัฒน์",
+        "นายนัทธพงศ์ วัฒนวงศ์",
+        "นายนัฐพงษ์ สุโพธิ์",
+        "นายญาโนทัย บรรจงรัตน์",
+        "นายดุลกีฟฟี บินอีตำ",
+        "นายกฤตเมธ ดำสุวรรณ",
+        "นายณรงค์ รัตนรังษี"
+      ];
+
+      const VEHICLE_POLICY = {
+        "2ขศ 8934 กทม": {
+          quotaGroup: "POOL_2",
+          limit: 2,
+          allowed: null,
+          label: "จองได้ทุกคน (จำกัด 2 วัน/สัปดาห์ รวม 2ขศ 8934 กทม และ 4ขน 4850 กทม)"
+        },
+        "4ขน 4850 กทม": {
+          quotaGroup: "POOL_2",
+          limit: 2,
+          allowed: null,
+          label: "จองได้ทุกคน (จำกัด 2 วัน/สัปดาห์ รวม 2ขศ 8934 กทม และ 4ขน 4850 กทม)"
+        },
+        "ผธ 4059 สงขลา": {
+          quotaGroup: "PHD_4059",
+          limit: 4,
+          allowed: ["นายญาโนทัย บรรจงรัตน์", "นายธีรพล สุขศรี"],
+          label: "จำกัดเฉพาะ นายญาโนทัย บรรจงรัตน์ และ นายธีรพล สุขศรี (4 วัน/สัปดาห์)"
+        },
+        "กท 8233 สงขลา": {
+          quotaGroup: "KT_8233",
+          limit: 4,
+          allowed: ["นายดุลกีฟฟี บินอีตำ", "นายนัฐพงษ์ สุโพธิ์"],
+          label: "จำกัดเฉพาะ นายดุลกีฟฟี บินอีตำ และ นายนัฐพงษ์ สุโพธิ์ (4 วัน/สัปดาห์)"
+        }
+      };
+
+      const form = document.getElementById("booking-form");
+      const dateInput = document.getElementById("field-booking-date");
+      const bookerInput = document.getElementById("field-booker-name");
+      const comboWrap = document.getElementById("booker-combo");
+      const comboList = document.getElementById("booker-combo-list");
+      const vehicleSelect = document.getElementById("field-vehicle");
+      const ruleNote = document.getElementById("vehicle-rule-note");
+      const purposeInput = document.getElementById("field-purpose");
+      const startTimeInput = document.getElementById("field-start-time");
+      const endTimeInput = document.getElementById("field-end-time");
+      const submitBtn = document.getElementById("btn-submit-booking");
+      const resultBox = document.getElementById("booking-result");
+
+      function getPolicy(vehicle) {
+        return VEHICLE_POLICY[vehicle] || { quotaGroup: vehicle, limit: 2, allowed: null, label: "" };
+      }
+
+      function getAllowedBookers(vehicle) {
+        const policy = getPolicy(vehicle);
+        return Array.isArray(policy.allowed) ? policy.allowed : ALL_BOOKER_NAMES;
+      }
+
+      function isBookerAllowed(vehicle, name) {
+        const clean = String(name || "").trim();
+        if (!clean) return false;
+        return getAllowedBookers(vehicle).includes(clean);
+      }
+
+      function updateVehicleRuleNote() {
+        const v = vehicleSelect?.value || "";
+        if (!ruleNote) return;
+        if (!v) {
+          ruleNote.textContent = "2ขศ 8934 กทม / 4ขน 4850 กทม: ทุกคนได้ 2 วัน/สัปดาห์ • ผธ 4059 สงขลา: ญาโนทัย, ธีรพล (4 วัน/สัปดาห์) • กท 8233 สงขลา: ดุลกีฟฟี, นัฐพงษ์ (4 วัน/สัปดาห์)";
+          ruleNote.classList.remove("is-restricted");
+          return;
+        }
+        const policy = getPolicy(v);
+        ruleNote.textContent = `สิทธิ์รถคันนี้: ${policy.label}`;
+        ruleNote.classList.toggle("is-restricted", Array.isArray(policy.allowed));
+      }
+
+      function renderCombo(filterText = "") {
+        if (!comboList) return;
+        const allowed = getAllowedBookers(vehicleSelect?.value || "");
+        const q = filterText.trim().toLowerCase();
+        const matches = q
+          ? allowed.filter((name) => name.toLowerCase().includes(q))
+          : allowed;
+
+        if (!matches.length) {
+          comboList.innerHTML = `<li class="combo-empty">ไม่พบรายชื่อที่มีสิทธิ์จองรถคันนี้</li>`;
+          return;
+        }
+
+        comboList.innerHTML = matches
+          .map((name) => `<li class="combo-item" role="option" data-value="${name}">${name}</li>`)
+          .join("");
+      }
+
+      function applyPreselectedVehicle() {
+        if (!vehicleSelect) return;
+        const params = new URLSearchParams(window.location.search);
+        let selected = (params.get("vehicle") || "").trim();
+
+        if (!selected) {
+          try {
+            selected = (sessionStorage.getItem("pea_selected_vehicle") || "").trim();
+          } catch {
+            selected = "";
+          }
+        }
+
+        if (selected) {
+          const matchedOption = Array.from(vehicleSelect.options).find(
+            (opt) => opt.value.trim() === selected || opt.textContent.trim() === selected
+          );
+          if (matchedOption) {
+            vehicleSelect.value = matchedOption.value;
+            renderCombo(bookerInput?.value || "");
+          }
+        }
+
+        try {
+          sessionStorage.removeItem("pea_selected_vehicle");
+        } catch {
+          // ignore storage errors
+        }
+      }
+
+      function getWeekRange(dateStr) {
+        const base = new Date(`${dateStr}T00:00:00`);
+        if (Number.isNaN(base.getTime())) return null;
+        const start = new Date(base);
+        start.setDate(base.getDate() - base.getDay()); // เริ่มวันอาทิตย์
+        const end = new Date(start);
+        end.setDate(start.getDate() + 6); // จบวันเสาร์
+        return { start, end };
+      }
+
+      function parseDateOnly(val) {
+        if (!val) return null;
+        const s = String(val).trim();
+        const d = /^\d{4}-\d{2}-\d{2}/.test(s)
+          ? new Date(`${s.slice(0, 10)}T00:00:00`)
+          : new Date(s);
+        return Number.isNaN(d.getTime()) ? null : new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      }
+
+      function checkAnyUnreturnedLocal(rows, bookerName) {
+        for (const row of rows) {
+          const name = String(row?.bookerName || row?.["ชื่อผู้จอง"] || "").trim();
+          if (name !== bookerName) continue;
+
+          const status = String(row?.status || row?.["สถานะ"] || row?.["จองสำเร็จ"] || "").trim();
+          if (status === "ยกเลิก") continue;
+
+          const mileageEnd = row?.mileageEnd ?? row?.["เลขไมล์ตอนคืน"];
+          const hasMileageEnd =
+            mileageEnd !== "" &&
+            mileageEnd !== undefined &&
+            mileageEnd !== null &&
+            !Number.isNaN(Number(mileageEnd));
+          const isReturned = status === "คืนรถแล้ว" || hasMileageEnd;
+          if (isReturned) continue;
+
+          const vehicle = String(
+            row?.vehicle || row?.["รถที่เลือก (เบิกกุญแจที่ พี่นา)"] || row?.["รถที่เลือก"] || ""
+          ).trim();
+          const dateText = String(row?.bookingDate || row?.date || row?.["วันที่จอง"] || "ไม่ระบุวันที่").trim();
+          return `ผู้ใช้งาน "${bookerName}" ยังไม่ได้คืนรถและกรอกเลขไมล์ของรายการก่อนหน้า (${vehicle || "ไม่ระบุรถ"} วันที่ ${dateText}) จึงไม่สามารถจองโควต้าถัดไปได้`;
+        }
+
+        return null;
+      }
+
+      async function checkQuotaUsage(bookerName, bookingDate, vehicle) {
+        const policy = getPolicy(vehicle);
+        const range = getWeekRange(bookingDate);
+        if (!range) return { used: 0, limit: policy.limit, rows: [] };
+
+        let rows = [];
+        let fetchedRemote = false;
+
+        try {
+          const res = await fetch(`${API_URL}?action=listBookings&_ts=${Date.now()}`, { cache: "no-store" });
+          const data = await res.json().catch(() => null);
+          const list = Array.isArray(data) ? data : (data?.records || data?.data || data?.rows || []);
+          if (res.ok && Array.isArray(list)) {
+            rows = list;
+            fetchedRemote = true;
+            try {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+            } catch {
+              // ignore storage quota errors
+            }
+          }
+        } catch {
+          fetchedRemote = false;
+        }
+
+        if (!fetchedRemote) {
+          try {
+            const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+            if (Array.isArray(raw)) rows = raw;
+          } catch {
+            rows = [];
+          }
+        }
+
+        const used = rows.filter((row) => {
+          const name = String(row?.bookerName || row?.["ชื่อผู้จอง"] || "").trim();
+          const status = String(row?.status || row?.["สถานะ"] || row?.["จองสำเร็จ"] || "").trim();
+          const rowVehicle = String(row?.vehicle || row?.["รถที่เลือก (เบิกกุญแจที่ พี่นา)"] || row?.["รถที่เลือก"] || row?.["ทะเบียนรถ"] || "").trim();
+          if (name !== bookerName || status === "ยกเลิก") return false;
+          if (getPolicy(rowVehicle).quotaGroup !== policy.quotaGroup) return false;
+          const d = parseDateOnly(row?.bookingDate || row?.date || row?.["วันที่จอง"]);
+          return d && d >= range.start && d <= range.end;
+        }).length;
+
+        return { used, limit: policy.limit, rows };
+      }
+
+      vehicleSelect?.addEventListener("change", () => {
+        updateVehicleRuleNote();
+        const currentName = bookerInput?.value.trim() || "";
+        if (currentName && !isBookerAllowed(vehicleSelect.value, currentName)) {
+          bookerInput.value = "";
+          resultBox.innerHTML = `<div style="color:#92400E;font-weight:600;">รถ ${vehicleSelect.value} จำกัดสิทธิ์เฉพาะผู้มีรายชื่อตามที่กำหนด กรุณาเลือกชื่อผู้จองใหม่</div>`;
+        } else {
+          resultBox.innerHTML = "";
+        }
+        renderCombo(bookerInput?.value || "");
+      });
+
+      bookerInput?.addEventListener("focus", () => {
+        renderCombo(bookerInput.value);
+        comboList?.classList.add("is-open");
+      });
+
+      bookerInput?.addEventListener("input", () => {
+        renderCombo(bookerInput.value);
+        comboList?.classList.add("is-open");
+      });
+
+      comboList?.addEventListener("mousedown", (e) => {
+        const item = e.target.closest(".combo-item");
+        if (!item) return;
+        e.preventDefault();
+        bookerInput.value = item.dataset.value || "";
+        resultBox.innerHTML = "";
+        comboList.classList.remove("is-open");
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!comboWrap?.contains(e.target)) {
+          comboList?.classList.remove("is-open");
+        }
+      });
+
+      if (dateInput && !dateInput.value) {
+        dateInput.value = new Date().toISOString().slice(0, 10);
+      }
+
+      form?.addEventListener("reset", () => {
+        setTimeout(() => {
+          if (dateInput) dateInput.value = new Date().toISOString().slice(0, 10);
+          if (startTimeInput) startTimeInput.value = "09:00";
+          if (endTimeInput) endTimeInput.value = "16:00";
+          if (resultBox) resultBox.innerHTML = "";
+          updateVehicleRuleNote();
+          comboList?.classList.remove("is-open");
+        }, 0);
+      });
+
+      form?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!form || !resultBox) return;
+
+        const vehicle = vehicleSelect?.value || "";
+        const bookerName = bookerInput?.value.trim() || "";
+        const bookingDate = dateInput?.value || "";
+        const start = startTimeInput?.value || "";
+        const end = endTimeInput?.value || "";
+
+        if (!vehicle) {
+          resultBox.innerHTML = `<div style="color:#991B1B;font-weight:600;">กรุณาเลือกรถที่ต้องการใช้งาน</div>`;
+          return;
+        }
+        if (!isBookerAllowed(vehicle, bookerName)) {
+          const allowedText = getAllowedBookers(vehicle).join(" และ ");
+          resultBox.innerHTML = `<div style="color:#991B1B;font-weight:600;">รถ ${vehicle} จองได้เฉพาะ ${allowedText}</div>`;
+          return;
+        }
+        if (start && end && end <= start) {
+          resultBox.innerHTML = `<div style="color:#991B1B;font-weight:600;">กรุณาตรวจสอบเวลา: เวลาคืนต้องมากกว่าเวลาเริ่ม</div>`;
+          return;
+        }
+
+        const quota = await checkQuotaUsage(bookerName, bookingDate, vehicle);
+        const unreturnedMsg = checkAnyUnreturnedLocal(quota.rows || [], bookerName);
+        if (unreturnedMsg) {
+          resultBox.innerHTML = `<div style="color:#991B1B;font-weight:600;">${unreturnedMsg}</div>`;
+          return;
+        }
+
+        if (quota.used >= quota.limit) {
+          resultBox.innerHTML = `<div style="color:#991B1B;font-weight:600;">${bookerName} ใช้สิทธิ์สำหรับกลุ่มรถนี้ครบ ${quota.limit} วัน/สัปดาห์แล้ว</div>`;
+          return;
+        }
+
+        const bookingId = "VB-" + Math.random().toString(36).slice(2, 8).toUpperCase();
+        const entry = {
+          id: bookingId,
+          bookingDate,
+          bookerName,
+          vehicle,
+          purpose: purposeInput?.value.trim() || "",
+          startTime: start,
+          endTime: end,
+          status: "จองสำเร็จ",
+          createdAt: new Date().toISOString()
+        };
+
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = "กำลังบันทึก...";
+        }
+        resultBox.innerHTML = `กำลังบันทึกข้อมูลไปยัง Google Sheet...`;
+
+        try {
+          const res = await fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: "create_request",
+              ...entry
+            })
+          });
+          const data = await res.json().catch(() => null);
+
+          if (!res.ok || (data && data.ok === false)) {
+            resultBox.innerHTML = `<div style="color:#991B1B;font-weight:600;">${data?.message || "ไม่สามารถบันทึกข้อมูลลง Google Sheet ได้"}</div>`;
+            return;
+          }
+
+          let list = [];
+          try {
+            list = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+            if (!Array.isArray(list)) list = [];
+          } catch {
+            list = [];
+          }
+          list.unshift(entry);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+
+          resultBox.innerHTML =
+            `บันทึกการจองรถลง Google Sheet เรียบร้อยแล้ว (${quota.used + 1}/${quota.limit} วันในสัปดาห์นี้)<br>` +
+            `รหัสอ้างอิง: <span class="req-track-code-badge">${bookingId}</span><br>` +
+            `<strong>${entry.vehicle}</strong> | วันที่ ${entry.bookingDate} | เวลา ${entry.startTime} - ${entry.endTime} น.<br>` +
+            `<div class="req-result-actions">` +
+            `<a href="track.html?id=${encodeURIComponent(bookingId)}" class="btn-outline" style="padding:0.4rem 0.85rem;">ไปหน้ากรอกเลขไมล์</a>` +
+            `</div>`;
+        } catch (err) {
+          resultBox.innerHTML = `<div style="color:#991B1B;font-weight:600;">เชื่อมต่อ Google Sheet ไม่สำเร็จ: ${err.message || err}</div>`;
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "ยืนยันการจองรถ";
+          }
+        }
+      });
+
+      applyPreselectedVehicle();
+      updateVehicleRuleNote();
+    })();
+  </script>
+</body>
+</html>

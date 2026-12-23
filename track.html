@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>กรอกเลขไมล์รับ–คืนรถ – PEA VEHICLE BOOKING</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/main.css" />
+  <style>
+    .track-wrap {
+      padding-block: 1.5rem 3.5rem;
+    }
+
+    .track-card {
+      max-width: 860px;
+      margin-inline: auto;
+      background: var(--color-white);
+      border: 1px solid var(--color-border-strong);
+      border-top: 5px solid var(--pea-gold);
+      border-radius: var(--radius-lg);
+      padding: clamp(1.25rem, 3vw, 2.25rem);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .track-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .track-title {
+      margin: 0;
+      font-size: var(--text-xl);
+      color: var(--pea-purple-deep);
+    }
+
+    .track-sub {
+      margin: 0.25rem 0 0;
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+    }
+
+    .mileage-box {
+      margin-top: 1.25rem;
+      padding: 1.15rem;
+      border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-md);
+      background: var(--color-bg);
+      display: grid;
+      gap: 0.9rem;
+    }
+
+    .mileage-box-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .mileage-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.85rem;
+    }
+
+    .mileage-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.85rem;
+    }
+
+    .track-badge {
+      display: inline-block;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      background: #F3EBF6;
+      color: var(--pea-purple-deep);
+    }
+
+    .track-badge--done {
+      background: #DCFCE7;
+      color: #166534;
+    }
+
+    .track-alert {
+      padding: 0.9rem 1rem;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(185, 28, 28, 0.25);
+      background: #FEF2F2;
+      color: #991B1B;
+      font-size: var(--text-sm);
+    }
+
+    .track-ok {
+      padding: 0.9rem 1rem;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(22, 101, 52, 0.25);
+      background: #F0FDF4;
+      color: #166534;
+      font-size: var(--text-sm);
+      font-weight: 600;
+    }
+
+    .mileage-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      background: rgba(36, 8, 51, 0.55);
+      backdrop-filter: blur(2px);
+    }
+
+    .mileage-modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .mileage-modal {
+      width: 100%;
+      max-width: 420px;
+      background: var(--color-white);
+      border: 1px solid var(--color-border-strong);
+      border-top: 5px solid var(--pea-gold);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: 0 18px 40px rgba(36, 8, 51, 0.25);
+      text-align: center;
+    }
+
+    .mileage-modal-icon {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 0.75rem;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      font-size: 1.5rem;
+      font-weight: 700;
+      background: #DCFCE7;
+      color: #166534;
+    }
+
+    .mileage-modal-title {
+      margin: 0;
+      font-size: var(--text-lg);
+      color: var(--pea-purple-deep);
+    }
+
+    .mileage-modal-detail {
+      margin: 0.6rem 0 1.25rem;
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+      line-height: 1.6;
+    }
+
+    .main-nav .nav-list,
+    .main-nav .nav-list li,
+    .main-nav .nav-item,
+    .main-nav .nav-link {
+      list-style: none !important;
+    }
+
+    /* ========== ปรับแต่งเฉพาะบนมือถือ (ไม่กระทบ Desktop) ========== */
+    @media (max-width: 768px) {
+      html,
+      body {
+        max-width: 100%;
+        overflow-x: clip;
+      }
+
+      .main-header {
+        position: relative;
+        z-index: 100;
+      }
+
+      .main-header .header-inner {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+      }
+
+      .nav-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 42px;
+        height: 42px;
+        flex-shrink: 0;
+        position: relative;
+        z-index: 120;
+        pointer-events: auto;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      #primary-navigation.main-nav {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: var(--pea-purple-deep, #4A0D5E);
+        border-top: 1px solid rgba(255, 255, 255, 0.16);
+        box-shadow: 0 12px 24px rgba(24, 7, 36, 0.28);
+        padding: 0.5rem 0.75rem 0.85rem;
+        z-index: 110;
+      }
+
+      #primary-navigation.main-nav.is-open,
+      #primary-navigation.main-nav.open {
+        display: block !important;
+      }
+
+      #primary-navigation.main-nav .nav-list {
+        display: flex !important;
+        flex-direction: column;
+        gap: 0.25rem;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+      }
+
+      #primary-navigation.main-nav .nav-item {
+        width: 100%;
+      }
+
+      #primary-navigation.main-nav .nav-link {
+        display: block;
+        width: 100%;
+        padding: 0.7rem 0.85rem;
+        border-radius: 8px;
+        color: #FFFFFF;
+        text-decoration: none;
+        font-size: 0.95rem;
+        box-sizing: border-box;
+      }
+
+      #primary-navigation.main-nav .nav-link.active,
+      #primary-navigation.main-nav .nav-link:hover {
+        background: rgba(255, 255, 255, 0.16);
+      }
+
+      .track-wrap {
+        padding-inline: 0.75rem;
+        padding-block: 1rem 2.5rem;
+      }
+
+      .track-card {
+        padding: 1.15rem 0.95rem 1.4rem;
+        border-radius: var(--radius-md);
+      }
+
+      .track-head {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .track-head > a {
+        width: 100%;
+        text-align: center;
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .mileage-grid-3,
+      .mileage-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      .main-header,
+      .mileage-modal-backdrop,
+      .main-footer {
+        display: none !important;
+      }
+      .track-card {
+        border: 0;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="main-header" role="banner">
+    <div class="container header-inner">
+      <a class="brand-logo" href="index.html">
+        <img
+          class="brand-icon"
+          src="assets/img/pea-logo.png"
+          alt="ตราสัญลักษณ์การไฟฟ้าส่วนภูมิภาค"
+          onerror="this.style.display='none'"
+        />
+        <span class="brand-info">
+          <span class="brand-name">PEA VEHICLE BOOKING</span>
+          <span class="brand-subtitle">ระบบจองรถออนไลน์ แผนกปฏิบัติการและบำรุงรักษา</span>
+        </span>
+      </a>
+      <button
+        type="button"
+        class="nav-toggle"
+        aria-label="เปิดหรือปิดเมนูนำทาง"
+        aria-expanded="false"
+        aria-controls="primary-navigation"
+      >
+        <span aria-hidden="true">☰</span>
+      </button>
+      <nav id="primary-navigation" class="main-nav" aria-label="เมนูหลัก">
+        <ul class="nav-list" style="display: contents;">
+          <li class="nav-item"><a class="nav-link" href="index.html">หน้าแรก</a></li>
+          <li class="nav-item"><a class="nav-link" href="request.html">จองรถใช้งาน</a></li>
+          <li class="nav-item"><a class="nav-link active" href="track.html">กรอกเลขไมล์</a></li>
+          <li class="nav-item"><a class="nav-link" href="staff.html">เจ้าหน้าที่</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container track-wrap">
+    <section class="track-card" aria-label="กรอกเลขไมล์รับ–คืนรถ">
+      <div class="track-head">
+        <div>
+          <h1 class="track-title">กรอกเลขไมล์รับ–คืนรถ</h1>
+          <p class="track-sub">กรอกชื่อผู้ใช้งานรถและเลขไมล์ตอนรับ–ตอนคืน เพื่อบันทึกการคืนรถ</p>
+        </div>
+        <a href="staff.html" class="btn-outline">กลับหน้าเจ้าหน้าที่</a>
+      </div>
+
+      <form id="mileage-form" class="mileage-box pea-form" aria-label="ฟอร์มบันทึกเลขไมล์">
+        <div class="mileage-box-head">
+          <div>
+            <strong style="color:var(--pea-purple-deep);">ฟอร์มบันทึกเลขไมล์</strong>
+            <div id="selected-booking-summary" class="track-sub">กรอกชื่อผู้ใช้งานรถ หรือกดปุ่ม "คืนรถ" จากหน้าเจ้าหน้าที่</div>
+          </div>
+          <span id="selected-booking-badge" class="track-badge">พร้อมบันทึก</span>
+        </div>
+
+        <div class="mileage-grid-2">
+          <label class="pea-field">
+            <span>ชื่อผู้ใช้งานรถ</span>
+            <input type="text" id="field-booking-id" name="bookerName" placeholder="เช่น ดุลกีฟี, สิรภพ, เจต" required />
+          </label>
+          <label class="pea-field">
+            <span>รถที่ใช้งาน</span>
+            <input type="text" id="field-vehicle-name" name="vehicleName" placeholder="เช่น รถตู้ 9776" />
+          </label>
+        </div>
+
+        <div class="mileage-grid-3">
+          <label class="pea-field">
+            <span>เลขไมล์ ตอนรับ</span>
+            <input type="number" id="field-mileage-start" name="mileageStart" min="0" step="1" placeholder="เช่น 76827" required />
+          </label>
+          <label class="pea-field">
+            <span>เลขไมล์ ตอนคืน</span>
+            <input type="number" id="field-mileage-end" name="mileageEnd" min="0" step="1" placeholder="เช่น 76904" />
+          </label>
+          <label class="pea-field">
+            <span>ระยะทางที่ใช้ (กม.)</span>
+            <input type="text" id="field-distance" value="-" readonly />
+          </label>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:0.6rem;justify-content:flex-end;">
+          <button type="submit" id="btn-save-mileage" class="btn-primary">บันทึกเลขไมล์</button>
+        </div>
+
+        <div id="mileage-feedback" aria-live="polite"></div>
+      </form>
+    </section>
+  </main>
+
+  <div id="return-success-modal" class="mileage-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="return-modal-title">
+    <div class="mileage-modal">
+      <div class="mileage-modal-icon" aria-hidden="true">✓</div>
+      <h2 id="return-modal-title" class="mileage-modal-title">คืนรถสำเร็จ</h2>
+      <p id="return-modal-detail" class="mileage-modal-detail"></p>
+      <div style="display:grid;gap:0.5rem;">
+        <a href="staff.html" class="btn-primary" style="width:100%;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">กลับหน้าเจ้าหน้าที่</a>
+        <button type="button" id="return-modal-close" class="btn-outline" style="width:100%;">อยู่หน้านี้ต่อ</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="main-footer" role="contentinfo">
+    <div class="container">
+      <div class="footer-bottom">
+        <span>การไฟฟ้าส่วนภูมิภาคสาขาหาดใหญ่</span>
+        <span>ระบบกรอกเลขไมล์ PEA VEHICLE BOOKING</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js" defer></script>
+  <script>
+    (() => {
+      // จัดการเมนู 3 ขีดบนมือถือโดยตรง (ป้องกัน assets/js/main.js สลับคลาสซ้อน)
+      const navToggleBtn = document.querySelector(".nav-toggle");
+      const primaryNav = document.getElementById("primary-navigation");
+
+      function closeMobileNav() {
+        if (!primaryNav || !navToggleBtn) return;
+        primaryNav.classList.remove("is-open", "open");
+        navToggleBtn.setAttribute("aria-expanded", "false");
+      }
+
+      if (navToggleBtn && primaryNav) {
+        navToggleBtn.addEventListener(
+          "click",
+          (e) => {
+            if (window.innerWidth > 768) return;
+            e.preventDefault();
+            e.stopPropagation();
+            e.stopImmediatePropagation();
+            const willOpen = !primaryNav.classList.contains("is-open");
+            primaryNav.classList.toggle("is-open", willOpen);
+            primaryNav.classList.toggle("open", willOpen);
+            navToggleBtn.setAttribute("aria-expanded", String(willOpen));
+          },
+          true
+        );
+
+        primaryNav.querySelectorAll("a").forEach((link) => {
+          link.addEventListener("click", closeMobileNav);
+        });
+
+        document.addEventListener("click", (e) => {
+          if (!primaryNav.contains(e.target) && !navToggleBtn.contains(e.target)) {
+            closeMobileNav();
+          }
+        });
+
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") closeMobileNav();
+        });
+      }
+    })();
+  </script>
+  <script>
+    (() => {
+      const API_URL = "https://script.google.com/macros/s/AKfycbz3UFuY2b94IF5sHXshYOokq4SCa6anuLyRPhLbiK6JeLfu4ksLOpjhhRnNFe06EPZg/exec";
+      const STORAGE_KEY = "pea_vehicle_bookings_v1";
+
+      const mileageForm = document.getElementById("mileage-form");
+      const saveBtn = document.getElementById("btn-save-mileage");
+      const feedback = document.getElementById("mileage-feedback");
+
+      const bookingIdInput = document.getElementById("field-booking-id");
+      const vehicleNameInput = document.getElementById("field-vehicle-name");
+      const startInput = document.getElementById("field-mileage-start");
+      const endInput = document.getElementById("field-mileage-end");
+      const distanceInput = document.getElementById("field-distance");
+      const summaryEl = document.getElementById("selected-booking-summary");
+      const badgeEl = document.getElementById("selected-booking-badge");
+
+      const modal = document.getElementById("return-success-modal");
+      const modalDetail = document.getElementById("return-modal-detail");
+      const modalCloseBtn = document.getElementById("return-modal-close");
+
+      const params = new URLSearchParams(window.location.search);
+      const queryRow = Number(params.get("row") || 0) || "";
+      const queryId = params.get("id") || "";
+      const queryName = params.get("name") || "";
+      const queryVehicle = params.get("vehicle") || "";
+      const queryDate = params.get("date") || "";
+
+      function escapeHtml(v) {
+        return String(v ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function formatTimeOnly(val) {
+        const s = String(val ?? "").trim();
+        if (!s || s === "-") return "-";
+        const m = s.match(/(\d{1,2}:\d{2})/);
+        return m ? m[1] : s;
+      }
+
+      function loadBookings() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+          return Array.isArray(raw) ? raw : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveBookings(list) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      }
+
+      function calcDistance() {
+        const s = Number(startInput?.value);
+        const e = Number(endInput?.value);
+        if (startInput?.value !== "" && endInput?.value !== "" && !Number.isNaN(s) && !Number.isNaN(e)) {
+          const diff = e - s;
+          distanceInput.value = diff >= 0 ? `${diff} กม.` : "ตรวจสอบเลขไมล์";
+          return diff >= 0 ? diff : "";
+        }
+        distanceInput.value = "-";
+        return "";
+      }
+
+      startInput?.addEventListener("input", calcDistance);
+      endInput?.addEventListener("input", calcDistance);
+
+      function openReturnModal(textHtml) {
+        if (!modal || !modalDetail) return;
+        modalDetail.innerHTML = textHtml;
+        modal.classList.add("is-open");
+        modalCloseBtn?.focus();
+      }
+
+      function closeReturnModal() {
+        modal?.classList.remove("is-open");
+      }
+
+      modalCloseBtn?.addEventListener("click", closeReturnModal);
+      modal?.addEventListener("click", (e) => {
+        if (e.target === modal) closeReturnModal();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && modal?.classList.contains("is-open")) {
+          closeReturnModal();
+        }
+      });
+
+      function fillFromBooking(item) {
+        if (!item) return;
+        bookingIdInput.value = item.bookerName || queryName || "";
+        vehicleNameInput.value = item.vehicle || queryVehicle || "";
+        if (item.mileageStart !== "" && item.mileageStart != null) startInput.value = item.mileageStart;
+        if (item.mileageEnd !== "" && item.mileageEnd != null) endInput.value = item.mileageEnd;
+        calcDistance();
+
+        const startFmt = formatTimeOnly(item.startTime);
+        const endFmt = formatTimeOnly(item.endTime);
+        const timeText = startFmt !== "-" || endFmt !== "-" ? ` | เวลา ${startFmt}–${endFmt} น.` : "";
+        summaryEl.textContent =
+          `${item.id || queryId || "รายการจอง"} • ผู้จอง: ${item.bookerName || queryName || "-"} | วันที่ ${item.bookingDate || queryDate || "-"}${timeText}`;
+
+        const isReturned = (item.mileageEnd !== "" && item.mileageEnd != null) || item.status === "คืนรถแล้ว" || item.status === "คืนรถสำเร็จ";
+        badgeEl.textContent = isReturned ? "คืนรถแล้ว" : "รอลงเลขไมล์";
+        badgeEl.className = isReturned ? "track-badge track-badge--done" : "track-badge";
+      }
+
+      mileageForm?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const bookerName = bookingIdInput.value.trim();
+        const startVal = startInput.value === "" ? "" : Number(startInput.value);
+        const endVal = endInput.value === "" ? "" : Number(endInput.value);
+
+        if (startVal === "" || Number.isNaN(startVal)) {
+          feedback.innerHTML = `<div class="track-alert">กรุณากรอกเลขไมล์ตอนรับ</div>`;
+          return;
+        }
+        if (endVal !== "" && (Number.isNaN(endVal) || endVal < startVal)) {
+          feedback.innerHTML = `<div class="track-alert">เลขไมล์ตอนคืนต้องไม่น้อยกว่าเลขไมล์ตอนรับ</div>`;
+          return;
+        }
+
+        const list = loadBookings();
+        const idx = list.findIndex((b) => {
+          if (queryRow && Number(b.rowNum) === Number(queryRow)) return true;
+          if (queryId && b.id === queryId) return true;
+          return String(b.bookerName || "").trim().toLowerCase() === bookerName.toLowerCase();
+        });
+
+        const matched = idx >= 0 ? list[idx] : null;
+        const vehicleName = vehicleNameInput.value.trim() || matched?.vehicle || queryVehicle || "-";
+        const bookingDate = matched?.bookingDate || queryDate || "";
+        const targetRowNum = queryRow || matched?.rowNum || (queryId.startsWith("ROW-") ? Number(queryId.replace(/^ROW-/i, "")) : "");
+        const nextStatus = endVal !== "" ? "คืนรถแล้ว" : "รับกุญแจแล้ว";
+
+        if (saveBtn) {
+          saveBtn.disabled = true;
+          saveBtn.textContent = "กำลังบันทึก...";
+        }
+        feedback.innerHTML = `<div class="track-sub">กำลังอัปเดตเลขไมล์ลง Google Sheet (ชีต1 คอลัมน์ H–J)...</div>`;
+
+        try {
+          const res = await fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: "update_mileage",
+              rowNum: targetRowNum,
+              id: queryId || matched?.id || "",
+              bookerName,
+              vehicle: vehicleName,
+              bookingDate,
+              mileageStart: startVal,
+              mileageEnd: endVal,
+              status: nextStatus
+            })
+          });
+          const data = await res.json().catch(() => null);
+          if (!res.ok || (data && data.ok === false)) {
+            feedback.innerHTML = `<div class="track-alert">${escapeHtml(data?.message || "อัปเดตเลขไมล์ลง Google Sheet ไม่สำเร็จ")}</div>`;
+            return;
+          }
+        } catch (err) {
+          feedback.innerHTML = `<div class="track-alert">เชื่อมต่อ Google Sheet ไม่สำเร็จ: ${escapeHtml(err.message || err)}</div>`;
+          return;
+        } finally {
+          if (saveBtn) {
+            saveBtn.disabled = false;
+            saveBtn.textContent = "บันทึกเลขไมล์";
+          }
+        }
+
+        const patch = {
+          rowNum: targetRowNum || matched?.rowNum || "",
+          bookerName,
+          vehicle: vehicleName,
+          mileageStart: startVal,
+          mileageEnd: endVal,
+          distanceKm: endVal !== "" ? endVal - startVal : "",
+          status: nextStatus
+        };
+
+        if (idx >= 0) {
+          list[idx] = { ...list[idx], ...patch };
+        } else {
+          list.unshift({
+            id: queryId || (targetRowNum ? `ROW-${targetRowNum}` : "VB-" + Math.random().toString(36).slice(2, 8).toUpperCase()),
+            bookingDate: bookingDate || new Date().toISOString().slice(0, 10),
+            purpose: "บันทึกเลขไมล์โดยตรง",
+            startTime: "-",
+            endTime: "-",
+            ...patch
+          });
+        }
+        saveBookings(list);
+        calcDistance();
+
+        if (endVal !== "") {
+          const dist = endVal - startVal;
+          badgeEl.textContent = "คืนรถแล้ว";
+          badgeEl.className = "track-badge track-badge--done";
+          feedback.innerHTML = `<div class="track-ok">บันทึกคืนรถและเลขไมล์ลง Google Sheet เรียบร้อยแล้ว (${dist} กม.)</div>`;
+          openReturnModal(
+            `ผู้ใช้งานรถ: <strong>${escapeHtml(bookerName)}</strong><br>` +
+            `รถ: <strong>${escapeHtml(vehicleName)}</strong><br>` +
+            `เลขไมล์: <strong>${startVal} → ${endVal}</strong><br>` +
+            `ระยะทางที่ใช้: <strong>${dist} กม.</strong>`
+          );
+        } else {
+          badgeEl.textContent = "รับกุญแจแล้ว";
+          badgeEl.className = "track-badge";
+          feedback.innerHTML = `<div class="track-ok">บันทึกเลขไมล์ตอนรับลง Google Sheet เรียบร้อยแล้ว</div>`;
+        }
+      });
+
+      const list = loadBookings();
+      const found = list.find((b) => {
+        if (queryRow && Number(b.rowNum) === Number(queryRow)) return true;
+        if (queryId && b.id === queryId) return true;
+        if (queryName && String(b.bookerName || "").trim() === queryName.trim() && (!queryVehicle || b.vehicle === queryVehicle)) return true;
+        return false;
+      });
+
+      if (found) {
+        fillFromBooking(found);
+      } else if (queryName || queryVehicle || queryDate || queryId) {
+        bookingIdInput.value = queryName;
+        vehicleNameInput.value = queryVehicle;
+        summaryEl.textContent = `${queryId || (queryRow ? `ROW-${queryRow}` : "รายการจอง")} • ผู้จอง: ${queryName || "-"} | วันที่ ${queryDate || "-"}`;
+        badgeEl.textContent = "รอลงเลขไมล์";
+        badgeEl.className = "track-badge";
+      }
+    })();
+  </script>
+</body>
+</html>
